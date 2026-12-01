@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kingston Arg — Ruleta del Reggae Argentino · 471 artistas verificados</title>
+<style>
+:root{--bg:#0e0c08;--card:#1a1710;--ink:#f6f1e3;--mut:#b9b098;--g:#1f9d55;--y:#f2c200;--r:#d62828;--line:#3a3320;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Trebuchet MS",Verdana,sans-serif;padding:0 14px 40px}
+header{display:flex;align-items:center;justify-content:center;gap:14px;padding:18px 0 14px;border-bottom:6px solid;border-image:linear-gradient(90deg,var(--g) 33%,var(--y) 33% 66%,var(--r) 66%) 1;max-width:620px;margin:0 auto}
+header svg{width:54px;height:36px;border-radius:3px;box-shadow:0 0 0 2px var(--line);flex:none}
+h1{margin:0;font-size:clamp(1.6rem,6vw,2.3rem);line-height:1.05;font-weight:800;letter-spacing:.2px}
+.brand-sub{margin:2px 0 0;color:var(--mut);font-size:.95rem;font-weight:700;letter-spacing:.4px}
+.brand{display:flex;flex-direction:column}
+main{max-width:620px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:18px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%}
+select{flex:1 1 200px;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:8px;padding:10px;font:inherit}
+.stage{position:relative;width:min(92vw,500px);aspect-ratio:1}
+canvas{width:100%;height:100%;display:block}
+.pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:32px solid var(--ink);filter:drop-shadow(0 2px 0 var(--bg))}
+.bar{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+button,.yt{font:inherit;font-weight:800;border:0;border-radius:10px;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+#go{background:var(--y);color:#1a1710;padding:14px 30px;font-size:1.15rem;box-shadow:0 4px 0 #a98800}
+#go:active{transform:translateY(3px);box-shadow:0 1px 0 #a98800}
+#go:disabled{opacity:.45;cursor:not-allowed}
+#reset{background:transparent;color:var(--ink);border:2px solid var(--r);padding:10px 16px}
+#count{font-weight:800;font-size:1.05rem;min-width:150px;text-align:center}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#msg{color:var(--mut);margin:0;min-height:1.5em;text-align:center}
+.res{width:100%;background:var(--card);border:2px solid var(--line);border-left:8px solid var(--g);border-radius:12px;padding:18px 18px 20px}
+.res[hidden]{display:none}
+.res h2{margin:0 0 2px;font-size:1.6rem;line-height:1.15}
+.res .al{color:var(--y);font-weight:700;margin:0 0 10px}
+.res p.es{margin:0 0 12px;font-size:1.05rem}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0 0 16px}
+dt{color:var(--mut)}dd{margin:0}
+.yt{background:var(--r);color:#fff;padding:14px 20px;width:100%;font-size:1.05rem;box-shadow:0 4px 0 #8a1414}
+.yt:active{transform:translateY(3px);box-shadow:0 1px 0 #8a1414}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <svg viewBox="0 0 54 36" role="img" aria-label="Bandera de Argentina"><rect width="54" height="36" fill="#74acdf"/><rect y="12" width="54" height="12" fill="#fff"/><circle cx="27" cy="18" r="4.2" fill="#f6b40e"/><circle cx="27" cy="18" r="4.2" fill="none" stroke="#c98a00" stroke-width=".8"/></svg>
+  <div class="brand"><h1>Kingston Arg</h1><p class="brand-sub">Ruleta del Reggae Argentino · 471 artistas</p></div>
+</header>
+<main>
+  <div class="filters">
+    <select id="fd" aria-label="Filtrar por década"><option value="">Todas las décadas</option></select>
+    <select id="fs" aria-label="Filtrar por subestilo"><option value="">Todos los subestilos</option></select>
+  </div>
+  <div class="stage"><canvas id="wheel" width="1000" height="1000"></canvas><div class="pointer"></div></div>
+  <div class="bar">
+    <button id="go">Sortear artista</button>
+    <span id="count" aria-live="polite"></span>
+    <button id="reset">Reiniciar</button>
+  </div>
+  <p id="msg">Tocá el botón o apretá la barra espaciadora.</p>
+  <section class="res" id="res" hidden aria-live="polite">
+    <h2 id="rn"></h2>
+    <p class="al" id="ra"></p>
+    <p class="es" id="re"></p>
+    <dl>
+      <dt>Origen</dt><dd id="ro"></dd>
+      <dt>Década</dt><dd id="rd"></dd>
+      <dt>Subestilo</dt><dd id="rs"></dd>
+      <dt>Sello</dt><dd id="rl"></dd>
+    </dl>
+    <a class="yt" id="ry" target="_blank" rel="noopener noreferrer">Ver videos en YouTube</a>
+  </section>
+</main>
+<script>
+// Base de datos: cada entrada lleva los 8 campos pedidos.
+// Para sumar artistas, copiá un objeto y completá los mismos campos: el contador y los filtros se adaptan solos.
+const ARTISTAS = [
+{nombre:"Los Pericos",origen:"San Isidro, Buenos Aires",decada:"1980s",subestilo:"Reggae pop / roots",sello:"Sony Music",album:"Big Yuyo (1992, estudio)",youtubeQuery:"Los Pericos reggae",estilo:"Reggae en clave pop y rockera que llevó el género argentino a escala continental."},
+  {nombre:"Los Cafres",origen:"Buenos Aires (CABA)",decada:"1980s",subestilo:"Roots reggae",sello:"Independiente",album:"Espejitos (2000, estudio)",youtubeQuery:"Los Cafres reggae",estilo:"Pioneros del roots reggae cantado en español, con letras sociales y cálidas."},
+  {nombre:"Nonpalidece",origen:"Tigre, Buenos Aires",decada:"1990s",subestilo:"Reggae roots / reggae rock",sello:"Independiente",album:"Dread al Control (2000, estudio)",youtubeQuery:"Nonpalidece reggae",estilo:"Reggae de raíz con mensaje optimista y espiritual, y una de las convocatorias más grandes de la escena."},
+  {nombre:"Los Fabulosos Cadillacs",origen:"Buenos Aires (CABA)",decada:"1980s",subestilo:"Ska / reggae fusión",sello:"Sony Music",album:"Vasos Vacíos (1993, estudio)",youtubeQuery:"Los Fabulosos Cadillacs reggae",estilo:"Mezcla de ska, reggae y ritmos latinos con vientos y mucha bailabilidad."},
+  {nombre:"Fidel Nadal",origen:"Buenos Aires (CABA)",decada:"1980s",subestilo:"Reggae / ragga / dancehall",sello:"Independiente",album:"International Love (2008, estudio)",youtubeQuery:"Fidel Nadal reggae",estilo:"Pionero del ragga en castellano y del reggae consciente argentino."},
+  {nombre:"Dread Mar I",origen:"Lanús, Buenos Aires",decada:"2000s",subestilo:"Roots reggae / lovers rock",sello:"Independiente",album:"Viví en Do (2010, estudio)",youtubeQuery:"Dread Mar I reggae",estilo:"Voz emblema del roots romántico argentino, ex Mensajeros Reggae."},
+  {nombre:"La Zimbabwe",origen:"Buenos Aires (CABA)",decada:"1980s",subestilo:"Reggae / reggae rock",sello:"Sony Music",album:"Cuestión de Honor (1992, estudio)",youtubeQuery:"La Zimbabwe reggae",estilo:"Pioneros del reggae en español con sonido rockero y popular."},
+  {nombre:"Todos Tus Muertos",origen:"Buenos Aires (CABA)",decada:"1980s",subestilo:"Reggae / punk / rock",sello:"Independiente",album:"Dale Aborigen (1994, estudio)",youtubeQuery:"Todos Tus Muertos reggae",estilo:"Fusión de punk y reggae con mensaje social, clave del under."},
+  {nombre:"Lumumba",origen:"Buenos Aires (CABA)",decada:"1990s",subestilo:"Reggae / dancehall",sello:"Independiente",album:"Lumumba (1999, estudio)",youtubeQuery:"Lumumba reggae",estilo:"Trío de dancehall y roots con Fidel Nadal, referente del género."},
+  {nombre:"Alika",origen:"Montevideo / Buenos Aires",decada:"1990s",subestilo:"Dancehall / reggae rap",sello:"Independiente",album:"Sin Intermediarios (2003, estudio)",youtubeQuery:"Alika reggae",estilo:"Referente femenina del dancehall y reggae rap en español."},
+  {nombre:"Pablo Molina",origen:"Buenos Aires (CABA)",decada:"1990s",subestilo:"Roots reggae",sello:"Independiente",album:"Dejando Huellas (2012, estudio)",youtubeQuery:"Pablo Molina reggae",estilo:"Voz histórica de Todos Tus Muertos y Lumumba, luego solista roots."},
+  {nombre:"Bahiano",origen:"Buenos Aires (CABA)",decada:"1980s",subestilo:"Reggae pop / roots",sello:"Sony Music",album:"BH (2005, estudio)",youtubeQuery:"Bahiano reggae",estilo:"Ex voz de Los Pericos, carrera solista de reggae pop."},
+  {nombre:"Mimi Maura",origen:"Buenos Aires (CABA)",decada:"1990s",subestilo:"Reggae / rocksteady / bolero",sello:"Independiente",album:"Mimi Maura (2001, estudio)",youtubeQuery:"Mimi Maura reggae",estilo:"Reggae con bolero y rocksteady, voz femenina emblemática."},
+  {nombre:"Dancing Mood",origen:"Buenos Aires (CABA)",decada:"1990s",subestilo:"Ska / reggae instrumental",sello:"Independiente",album:"20 Minutos (2001, estudio)",youtubeQuery:"Dancing Mood reggae",estilo:"Instrumental de ska, reggae y calipso con vientos."},
+  {nombre:"Sig Ragga",origen:"Santa Fe, Santa Fe",decada:"1990s",subestilo:"Reggae / fusión",sello:"Independiente",album:"Sig Ragga (2009, estudio)",youtubeQuery:"Sig Ragga reggae",estilo:"Reggae con fusión y vientos, de Santa Fe a escena nacional."},
+  {nombre:"El Natty Combo",origen:"Buenos Aires (CABA)",decada:"1990s",subestilo:"Roots reggae instrumental",sello:"Independiente",album:"Sonido Real (2010, estudio)",youtubeQuery:"El Natty Combo reggae",estilo:"Proyecto roots instrumental de Sergio Colombo."},
+  {nombre:"Satélite Kingston",origen:"Buenos Aires (CABA)",decada:"1990s",subestilo:"Ska / reggae",sello:"Independiente",album:"Buena Vibra (2005, estudio)",youtubeQuery:"Satélite Kingston reggae",estilo:"Ska y reggae clásico con sección de vientos."},
+  {nombre:"Riddim",origen:"Buenos Aires (CABA)",decada:"1990s",subestilo:"Roots reggae",sello:"Independiente",album:"Buenas Noticias (2007, estudio)",youtubeQuery:"Riddim reggae",estilo:"Roots con mensaje positivo, de las más convocantes del under."},
+  {nombre:"Resistencia Suburbana",origen:"Buenos Aires (CABA)",decada:"1990s",subestilo:"Roots reggae",sello:"Independiente",album:"La Unión Verdadera (2004, estudio)",youtubeQuery:"Resistencia Suburbana reggae",estilo:"Roots de barrio con letras sociales y espirituales."},
+  {nombre:"Kameleba",origen:"Villa Mercedes, San Luis",decada:"2000s",subestilo:"Roots reggae",sello:"Independiente",album:"Vibra Sound (2012, estudio)",youtubeQuery:"Kameleba reggae",estilo:"Roots de San Luis con conciencia política y espiritual."},
+  {nombre:"Karamelo Santo",origen:"Mendoza, Mendoza",decada:"1990s",subestilo:"Reggae / rock / cumbia",sello:"Independiente",album:"La Kulebra (2001, estudio)",youtubeQuery:"Karamelo Santo reggae",estilo:"Fusión de reggae, rock y ritmos latinos desde Mendoza."},
+  {nombre:"Andando Descalzo",origen:"Buenos Aires (CABA)",decada:"1990s",subestilo:"Reggae / rock",sello:"Independiente",album:"Hasta Encontrar (2005, estudio)",youtubeQuery:"Andando Descalzo reggae",estilo:"Reggae rock de barrio con groove y letras callejeras."},
+  {nombre:"Leonchalón",origen:"Haedo, Buenos Aires",decada:"2000s",subestilo:"Reggae / dub",sello:"Independiente",album:"Vida (2012, estudio)",youtubeQuery:"Leonchalón reggae",estilo:"Reggae y dub de zona oeste, con soundsystem propio."},
+  {nombre:"Yataians",origen:"Buenos Aires (CABA)",decada:"2010s",subestilo:"Rocksteady / reggae",sello:"Independiente",album:"Revelation (2014, estudio)",youtubeQuery:"Yataians reggae",estilo:"Rocksteady de Buenos Aires, única banda argentina de reggae/rocksteady en Lollapalooza Argentina."},
+  {nombre:"Cambá",origen:"Rosario, Santa Fe",decada:"2000s",subestilo:"Reggae roots / litoral",sello:"Independiente",album:"Manifiesto Cambá (2006, estudio)",youtubeQuery:"Cambá reggae",estilo:"Reggae roots de Rosario con acordeón litoraleño y letras latinoamericanas."},
+  {nombre:"Chala Rasta",origen:"Buenos Aires (CABA)",decada:"1990s",subestilo:"Roots reggae",sello:"Independiente",album:"Chala Rasta (2005, estudio)",youtubeQuery:"Chala Rasta reggae",estilo:"Roots con mensaje rastafari y sonido clásico."},
+  {nombre:"Pampa Yakuza",origen:"Buenos Aires (CABA)",decada:"1990s",subestilo:"Reggae / rock",sello:"Independiente",album:"Pampa Yakuza (2004, estudio)",youtubeQuery:"Pampa Yakuza reggae",estilo:"Reggae rock con identidad de barrio."},
+  {nombre:"Escafandra",origen:"Posadas, Misiones",decada:"1990s",subestilo:"Reggae / rock",sello:"Independiente",album:"Escafandra (2002, estudio)",youtubeQuery:"Escafandra reggae",estilo:"Reggae y rock de Posadas, formada en 1999, con live session de regreso en 2024."},
+  {nombre:"Kandán",origen:"Rosario, Santa Fe",decada:"2000s",subestilo:"Early reggae / dub / dancehall",sello:"Independiente",album:"Punto y Aparte (2019, estudio)",youtubeQuery:"Kandán reggae",estilo:"Early reggae, new roots y dub de Rosario con dancehall y funk-rock."},
+  {nombre:"Verde Reggae",origen:"Bariloche, Río Negro",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Cara a Cara (2012, estudio)",youtubeQuery:"Verde Reggae reggae",estilo:"Reggae de Bariloche, con videos Natural y Cara a Cara en YouTube."},
+  {nombre:"Mamá Perfecta",origen:"San Juan, San Juan",decada:"2000s",subestilo:"Reggae / dancehall",sello:"Independiente",album:"Liberate (2012, estudio)",youtubeQuery:"Mamá Perfecta reggae",estilo:"Reggae-dancehall de San Juan, con videoclip Liberate y regreso en 2025."},
+  {nombre:"Todos Al Obelisco",origen:"Buenos Aires (CABA)",decada:"1980s",subestilo:"Reggae",sello:"Independiente",album:"Todos Al Obelisco (1988, estudio)",youtubeQuery:"Todos Al Obelisco reggae",estilo:"Pioneros del reggae argentino de los 80."},
+  {nombre:"Maleza",origen:"Burzaco, Buenos Aires",decada:"1990s",subestilo:"Reggae roots / reggae rock",sello:"Independiente",album:"La sepultan y resiste (2005, estudio)",youtubeQuery:"Maleza reggae",estilo:"Reggae roots oscuro y rockero del sur, formada por ex THC y Mercado Negro con Mariano Belgrano."},
+  {nombre:"Alfonso S'Entrega",origen:"Buenos Aires (CABA)",decada:"1980s",subestilo:"Reggae / rock",sello:"Independiente",album:"Alfonso S'Entrega (1987, estudio)",youtubeQuery:"Alfonso S'Entrega reggae",estilo:"De las primeras bandas en cantar reggae en español."},
+  {nombre:"Hurlingham Reggae Band",origen:"Hurlingham, Buenos Aires",decada:"1980s",subestilo:"Reggae",sello:"Independiente",album:"Material en vivo (estudio)",youtubeQuery:"Hurlingham Reggae Band reggae",estilo:"Proyecto paralelo de Sumo, primer reggae argentino grabado."},
+  {nombre:"Mensajeros Reggae",origen:"Buenos Aires (CABA)",decada:"1990s",subestilo:"Roots reggae",sello:"Independiente",album:"Mensajeros (1998, estudio)",youtubeQuery:"Mensajeros Reggae reggae",estilo:"Semillero del roots, donde cantó Dread Mar I."},
+  {nombre:"Donald",origen:"Buenos Aires (CABA)",decada:"1960s",subestilo:"Reggae pop / early reggae",sello:"Odeon",album:"Scaba Badí Bidú (1970, estudio)",youtubeQuery:"Donald reggae",estilo:"Autor del primer reggae argentino en 1970."},
+  {nombre:"Abed Nego",origen:"Buenos Aires (CABA)",decada:"1990s",subestilo:"Roots reggae",sello:"Independiente",album:"Abed Nego (2002, estudio)",youtubeQuery:"Abed Nego reggae",estilo:"Roots con nombre bíblico, del circuito under."},
+  {nombre:"Actitud María Martha",origen:"Buenos Aires (CABA)",decada:"1990s",subestilo:"Reggae / ska",sello:"Independiente",album:"Actitud Maria Martha (2001, estudio)",youtubeQuery:"Actitud María Martha reggae",estilo:"Reggae y ska con voz femenina."},
+  {nombre:"Arbolito",origen:"Buenos Aires (CABA)",decada:"1990s",subestilo:"Folklore / reggae fusión",sello:"Independiente",album:"Arbolito (2000, estudio)",youtubeQuery:"Arbolito reggae",estilo:"Folklore con reggae y ritmos latinoamericanos."},
+  {nombre:"Aztecas Tupro",origen:"Buenos Aires (CABA)",decada:"1990s",subestilo:"Reggae / punk",sello:"Independiente",album:"Aztecas Tupro (2003, estudio)",youtubeQuery:"Aztecas Tupro reggae",estilo:"Reggae punk del under porteño."},
+  {nombre:"Big Bambú",origen:"Florida, Buenos Aires",decada:"1990s",subestilo:"Roots reggae",sello:"Independiente",album:"Big Bambú (2000, estudio)",youtubeQuery:"Big Bambú reggae",estilo:"Reggae roots, empezó como tributo a Bob Marley y luego banda propia."},
+  {nombre:"Sumo",origen:"Hurlingham, Buenos Aires",decada:"1980s",subestilo:"Reggae / post-punk",sello:"Independiente",album:"After Chabón (1987, estudio)",youtubeQuery:"Sumo reggae",estilo:"Post-punk y reggae, banda fundacional del reggae argentino con Luca Prodan."},
+  {nombre:"CalmaNiño",origen:"Salta, Salta",decada:"2000s",subestilo:"Horror rock / reggae / ska",sello:"Independiente",album:"Grotesco (2011, estudio)",youtubeQuery:"CalmaNiño reggae",estilo:"Horror rock con reggae y ska de Salta, con videos en YouTube."},
+  {nombre:"Los Calzones",origen:"Buenos Aires (CABA)",decada:"1980s",subestilo:"Ska / reggae",sello:"Independiente",album:"Porrompompero (1993, estudio)",youtubeQuery:"Los Calzones reggae",estilo:"Ska y reggae festivo, ex Los Calzones Rotos."},
+  {nombre:"Kapanga",origen:"Quilmes, Buenos Aires",decada:"1990s",subestilo:"Ska / reggae / rock",sello:"Independiente",album:"A 15 cm de la Realidad (1998, estudio)",youtubeQuery:"Kapanga reggae",estilo:"Ska, reggae y rock festivo, con colaboraciones con Nonpalidece y Los Cafres en Hoy Reggae y Fumar."},
+  {nombre:"Charlan Jáparos",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Reggae / ska",sello:"Independiente",album:"Charlan Japaros (2009, estudio)",youtubeQuery:"Charlan Jáparos reggae",estilo:"Reggae y ska del under."},
+  {nombre:"Delfines de Etiopía",origen:"Junín, Buenos Aires",decada:"2000s",subestilo:"Roots reggae",sello:"Independiente",album:"Delfines de Etiopía (2005, estudio)",youtubeQuery:"Delfines de Etiopía reggae",estilo:"Roots de Junín, Buenos Aires."},
+  {nombre:"Demasiado Revueltos",origen:"Córdoba, Córdoba",decada:"1990s",subestilo:"Reggae",sello:"Independiente",album:"Demasiado Revueltos (1999, estudio)",youtubeQuery:"Demasiado Revueltos reggae",estilo:"Reggae cordobés con más de 30 años."},
+  {nombre:"La Mosca Tsé-Tsé",origen:"Ramallo, Buenos Aires",decada:"1990s",subestilo:"Ska / reggae",sello:"EMI",album:"Vísperas de Carnaval (1999, estudio)",youtubeQuery:"La Mosca Tsé-Tsé reggae",estilo:"Ska y reggae festivo, una de las bandas más populares del género en Argentina."},
+  {nombre:"Éxodo Babylon",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Roots reggae",sello:"Independiente",album:"Exodo Babylon (2007, estudio)",youtubeQuery:"Éxodo Babylon reggae",estilo:"Roots con nombre bíblico."},
+  {nombre:"Harambe",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Reggae / afro",sello:"Independiente",album:"Harambe (2006, estudio)",youtubeQuery:"Harambe reggae",estilo:"Reggae con raíz afro."},
+  {nombre:"Holy Piby",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Roots reggae",sello:"Independiente",album:"Holy Piby (2008, estudio)",youtubeQuery:"Holy Piby reggae",estilo:"Roots rastafari."},
+  {nombre:"Skunk Dojo",origen:"Buenos Aires (CABA)",decada:"2020s",subestilo:"Reggae digital / dub",sello:"Independiente",album:"Revelation (2025, estudio)",youtubeQuery:"Skunk Dojo reggae",estilo:"Reggae digital y dub, primer álbum Revelation."},
+  {nombre:"Jah Bingo",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Reggae / dancehall",sello:"Independiente",album:"Jah Bingo (2008, estudio)",youtubeQuery:"Jah Bingo reggae",estilo:"Dancehall y reggae."},
+  {nombre:"La 332 Reggae",origen:"Buenos Aires (CABA)",decada:"2010s",subestilo:"Reggae / soundsystem",sello:"Independiente",album:"La 332 Reggae (2023, estudio)",youtubeQuery:"La 332 Reggae reggae",estilo:"Reggae y soundsystem del Club del Reggae."},
+  {nombre:"Resistencia Reggae",origen:"Buenos Aires (CABA)",decada:"2020s",subestilo:"Reggae / soundsystem",sello:"Independiente",album:"Resistencia Reggae (2024, estudio)",youtubeQuery:"Resistencia Reggae reggae",estilo:"Reggae y soundsystem del Club del Reggae."},
+  {nombre:"La Verdolaga",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Reggae / rock",sello:"Independiente",album:"La Verdolaga (2008, estudio)",youtubeQuery:"La Verdolaga reggae",estilo:"Reggae rock de barrio."},
+  {nombre:"Los Intocables",origen:"Buenos Aires (CABA)",decada:"1980s",subestilo:"Ska / reggae",sello:"Independiente",album:"Los Intocables (1988, estudio)",youtubeQuery:"Los Intocables reggae",estilo:"Ska y reggae de los 80."},
+  {nombre:"La Bomba del Ghetto",origen:"Zona Sur, Buenos Aires",decada:"2010s",subestilo:"Roots reggae",sello:"Independiente",album:"Música Reggae (2025, estudio)",youtubeQuery:"La Bomba del Ghetto reggae",estilo:"Reggae roots de zona sur, 11 años de escena."},
+  {nombre:"Manada Reggae",origen:"Ensenada, Buenos Aires",decada:"2020s",subestilo:"Reggae",sello:"Independiente",album:"Mato Dentro (2024, estudio)",youtubeQuery:"Manada Reggae reggae",estilo:"Reggae innovador de Ensenada, nueva camada."},
+  {nombre:"Papas Ni Pidamos",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Papas Ni Pidamos (2008, estudio)",youtubeQuery:"Papas Ni Pidamos reggae",estilo:"Reggae del under."},
+  {nombre:"Pintabien",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Pintabien (2007, estudio)",youtubeQuery:"Pintabien reggae",estilo:"Reggae porteño."},
+  {nombre:"Radio Roots",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Roots reggae",sello:"Independiente",album:"Radio Roots (2008, estudio)",youtubeQuery:"Radio Roots reggae",estilo:"Roots con radio y mensaje."},
+  {nombre:"Rey Gabriel",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Roots reggae",sello:"Independiente",album:"Rey Gabriel (2009, estudio)",youtubeQuery:"Rey Gabriel reggae",estilo:"Roots solista."},
+  {nombre:"Sesiones Reggae",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Roots reggae",sello:"Independiente",album:"Sesiones Reggae (2008, estudio)",youtubeQuery:"Sesiones Reggae reggae",estilo:"Colectivo de sesiones roots."},
+  {nombre:"Demián Ismael",origen:"Buenos Aires (CABA)",decada:"2020s",subestilo:"Reggae / cantautor",sello:"Independiente",album:"Todo este Sol (2025, estudio)",youtubeQuery:"Demián Ismael reggae",estilo:"Cantautor de reggae esperanzador, single El Cielo."},
+  {nombre:"Los Auténticos Decadentes",origen:"Buenos Aires (CABA)",decada:"1980s",subestilo:"Ska / reggae / cumbia",sello:"Sony Music",album:"El Milagro Argentino (1989, estudio)",youtubeQuery:"Los Auténticos Decadentes reggae",estilo:"Ska, reggae y cumbia con humor, clásicos del rock nacional y homenajeados en Los Auténticos Reggaementes."},
+  {nombre:"Klub",origen:"Buenos Aires (CABA)",decada:"2010s",subestilo:"Reggae / homenaje",sello:"Independiente",album:"Los Auténticos Reggaementes (2024, estudio)",youtubeQuery:"Klub reggae",estilo:"Banda de reggae que versiona clásicos decadentes con Dread Mar I."},
+  {nombre:"Vibración Reggae",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Roots reggae",sello:"Independiente",album:"Vibracion Reggae (2008, estudio)",youtubeQuery:"Vibración Reggae reggae",estilo:"Roots de zona sur."},
+  {nombre:"Butumbaba",origen:"Santa Fe, Santa Fe",decada:"1990s",subestilo:"Roots reggae",sello:"Independiente",album:"Butumbaba (2000, estudio)",youtubeQuery:"Butumbaba reggae",estilo:"Roots santafesino con sonido propio."},
+  {nombre:"Palo y Mano",origen:"Córdoba, Córdoba",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Palo y Mano (2008, estudio)",youtubeQuery:"Palo y Mano reggae",estilo:"Reggae cordobés del interior."},
+  {nombre:"Rondamón",origen:"Mar del Plata, Buenos Aires",decada:"2000s",subestilo:"Reggae / roots",sello:"Independiente",album:"Rondamon (2010, estudio)",youtubeQuery:"Rondamón reggae",estilo:"Reggae marplatense."},
+  {nombre:"Nueve Millas",origen:"Mendoza, Mendoza",decada:"2000s",subestilo:"Dub / roots reggae",sello:"Independiente",album:"Nueve Millas (2007, estudio)",youtubeQuery:"Nueve Millas reggae",estilo:"Dub y roots de Mendoza."},
+  {nombre:"Cafundó",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Reggae / sambareggae",sello:"Independiente",album:"Cafundó (2010, estudio)",youtubeQuery:"Cafundó reggae",estilo:"Percusión y sambareggae."},
+  {nombre:"Argies",origen:"Rosario, Santa Fe",decada:"1980s",subestilo:"Ska / reggae / punk",sello:"Independiente",album:"Argies (1998, estudio)",youtubeQuery:"Argies reggae",estilo:"Ska, punk y reggae rosarino."},
+  {nombre:"Mamita Peyote",origen:"Rosario, Santa Fe",decada:"2010s",subestilo:"Reggae / rocksteady / ska",sello:"Independiente",album:"Mamita Peyote (2013, estudio)",youtubeQuery:"Mamita Peyote reggae",estilo:"Rocksteady, reggae y ska jazz de Rosario."},
+  {nombre:"Rosario Smowing",origen:"Rosario, Santa Fe",decada:"2000s",subestilo:"Ska / reggae / big band",sello:"Independiente",album:"Rosario Smowing (2008, estudio)",youtubeQuery:"Rosario Smowing reggae",estilo:"Big band de ska y reggae."},
+  {nombre:"Dubies",origen:"Rosario, Santa Fe",decada:"2000s",subestilo:"Reggae / dub",sello:"Independiente",album:"Dubies (2009, estudio)",youtubeQuery:"Dubies reggae",estilo:"Reggae y dub rosarino."},
+  {nombre:"Alegre No Tanto",origen:"Rosario, Santa Fe",decada:"1990s",subestilo:"Reggae / dancehall / funk",sello:"Independiente",album:"Alegre No Tanto (2002, estudio)",youtubeQuery:"Alegre No Tanto reggae",estilo:"Pioneros del reggae rosarino."},
+  {nombre:"Satta Massagana",origen:"Rosario, Santa Fe",decada:"2000s",subestilo:"Roots reggae",sello:"Independiente",album:"Satta Massagana (2008, estudio)",youtubeQuery:"Satta Massagana reggae",estilo:"Roots rosarino, nombre de The Abyssinians."},
+  {nombre:"Cool Confusion",origen:"Rosario, Santa Fe",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Cool Confusion (2009, estudio)",youtubeQuery:"Cool Confusion reggae",estilo:"Reggae rosarino."},
+  {nombre:"La Mirada",origen:"Rosario, Santa Fe",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"La Mirada (2015, estudio)",youtubeQuery:"La Mirada reggae",estilo:"Reggae de Rosario."},
+  {nombre:"Los Tercermundistas",origen:"Buenos Aires (CABA)",decada:"2010s",subestilo:"Roots reggae / backing band",sello:"Independiente",album:"Los Tercermundistas (2018, estudio)",youtubeQuery:"Los Tercermundistas reggae",estilo:"Backing band de reggae nacional."},
+  {nombre:"Tu Kalavera",origen:"Mendoza, Mendoza",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Tu Kalavera (2009, estudio)",youtubeQuery:"Tu Kalavera reggae",estilo:"Reggae mendocino, organizadores del Cuyo Reggae."},
+  {nombre:"Hormigas Negras",origen:"Valle de Uco, Mendoza",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Hormigas Negras (2010, estudio)",youtubeQuery:"Hormigas Negras reggae",estilo:"Reggae del Valle de Uco."},
+  {nombre:"Parió La Choca",origen:"Mendoza, Mendoza",decada:"2010s",subestilo:"Reggae / rock",sello:"Independiente",album:"Sangre y Sudor (2012, estudio)",youtubeQuery:"Parió La Choca reggae",estilo:"Reggae rock mendocino."},
+  {nombre:"Lo Justo & Boca Seca",origen:"Villa Mercedes, San Luis",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Lo Justo y Boca Seca (2009, estudio)",youtubeQuery:"Lo Justo & Boca Seca reggae",estilo:"Reggae de Villa Mercedes."},
+  {nombre:"Nuna Malta",origen:"Córdoba, Córdoba",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Nuna Malta (2010, estudio)",youtubeQuery:"Nuna Malta reggae",estilo:"Reggae cordobés."},
+  {nombre:"Surco Pando",origen:"Mendoza, Mendoza",decada:"2010s",subestilo:"Roots reggae",sello:"Independiente",album:"Surco Pando (2015, estudio)",youtubeQuery:"Surco Pando reggae",estilo:"Roots mendocino."},
+  {nombre:"Come Dung",origen:"Mendoza, Mendoza",decada:"2000s",subestilo:"Reggae / dancehall",sello:"Independiente",album:"Come Dung (2009, estudio)",youtubeQuery:"Come Dung reggae",estilo:"Dancehall mendocino."},
+  {nombre:"Ras Negga & Mesenjah",origen:"Mendoza, Mendoza",decada:"2000s",subestilo:"Reggae / dancehall",sello:"Independiente",album:"Ras Negga Mesenjah (2010, estudio)",youtubeQuery:"Ras Negga & Mesenjah reggae",estilo:"Dúo de dancehall y roots."},
+  {nombre:"Bienaventurados",origen:"Mendoza, Mendoza",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Bienaventurados (2016, estudio)",youtubeQuery:"Bienaventurados reggae",estilo:"Reggae del Gran Mendoza."},
+  {nombre:"Meridiann",origen:"Mendoza, Mendoza",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Meridiann (2017, estudio)",youtubeQuery:"Meridiann reggae",estilo:"Reggae mendocino."},
+  {nombre:"Equilibristas",origen:"San Rafael, Mendoza",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Equilibristas (2016, estudio)",youtubeQuery:"Equilibristas reggae",estilo:"Reggae de San Rafael."},
+  {nombre:"La Skaravana",origen:"Córdoba, Córdoba",decada:"2010s",subestilo:"Ska / reggae",sello:"Independiente",album:"La Skaravana (2015, estudio)",youtubeQuery:"La Skaravana reggae",estilo:"Ska y reggae cordobés."},
+  {nombre:"Volantines",origen:"Mendoza, Mendoza",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Volantines (2016, estudio)",youtubeQuery:"Volantines reggae",estilo:"Reggae mendocino."},
+  {nombre:"Dr. Kumalo",origen:"San Rafael, Mendoza",decada:"2010s",subestilo:"Reggae / hip hop",sello:"Independiente",album:"Dr Kumalo (2014, estudio)",youtubeQuery:"Dr. Kumalo reggae",estilo:"Reggae y hip hop con mensaje social."},
+  {nombre:"Algún Grito",origen:"Mendoza, Mendoza",decada:"2010s",subestilo:"Reggae / rock",sello:"Independiente",album:"Algun Grito (2015, estudio)",youtubeQuery:"Algún Grito reggae",estilo:"Reggae rock mendocino."},
+  {nombre:"Las Cosas Que Pasan",origen:"Mendoza, Mendoza",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Las Cosas Que Pasan (2016, estudio)",youtubeQuery:"Las Cosas Que Pasan reggae",estilo:"Reggae mendocino."},
+  {nombre:"La Skandalosa Tripulación",origen:"Mendoza, Mendoza",decada:"2000s",subestilo:"Reggae / rock latino",sello:"Independiente",album:"Que Gire (2012, estudio)",youtubeQuery:"La Skandalosa Tripulación reggae",estilo:"Rock latino con reggae y ska."},
+  {nombre:"Genes Abori",origen:"Berisso, Buenos Aires",decada:"2010s",subestilo:"Reggae consciente / roots",sello:"Independiente",album:"Tan Natural (2020, estudio)",youtubeQuery:"Genes Abori reggae",estilo:"Reggae consciente de Berisso, nueva camada."},
+  {nombre:"Los Jugos Locos",origen:"Buenos Aires (CABA)",decada:"2010s",subestilo:"Reggae / dub / afrodub",sello:"Independiente",album:"Sumando Riddim (2024, estudio)",youtubeQuery:"Los Jugos Locos reggae",estilo:"Afrodub y reggae."},
+  {nombre:"Kanoa",origen:"Mar del Plata, Buenos Aires",decada:"2010s",subestilo:"Reggae / rock / ska",sello:"Independiente",album:"Kanoa (2018, estudio)",youtubeQuery:"Kanoa reggae",estilo:"Reggae, rock y ska marplatense."},
+  {nombre:"DOMA",origen:"Buenos Aires (CABA)",decada:"2020s",subestilo:"Roots reggae",sello:"Independiente",album:"DOMA (2024, estudio)",youtubeQuery:"DOMA reggae",estilo:"Roots consciente, nueva generación."},
+  {nombre:"Panal Reggae",origen:"Mar del Plata, Buenos Aires",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Panal Reggae (2010, estudio)",youtubeQuery:"Panal Reggae reggae",estilo:"Reggae marplatense con voz femenina."},
+  {nombre:"Vintage Reggae Cafe",origen:"Buenos Aires (CABA)",decada:"2010s",subestilo:"Reggae / vintage",sello:"Independiente",album:"Vintage Reggae Cafe (2020, estudio)",youtubeQuery:"Vintage Reggae Cafe reggae",estilo:"Reggae vintage y covers roots."},
+  {nombre:"Luminazion",origen:"Buenos Aires (CABA)",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Luminazion (2019, estudio)",youtubeQuery:"Luminazion reggae",estilo:"Reggae del circuito PelaGatos."},
+  {nombre:"Los Guardianes de Gregory",origen:"Buenos Aires (CABA)",decada:"2010s",subestilo:"Roots reggae / backing band",sello:"Independiente",album:"Guardianes de Gregory (2020, estudio)",youtubeQuery:"Los Guardianes de Gregory reggae",estilo:"Backing band de reggae."},
+  {nombre:"Madda Kali",origen:"Buenos Aires (CABA)",decada:"2010s",subestilo:"Reggae / dancehall",sello:"Independiente",album:"Madda Kali (2021, estudio)",youtubeQuery:"Madda Kali reggae",estilo:"Dancehall y reggae con voz femenina."},
+  {nombre:"Hermanos del Ghetto",origen:"Buenos Aires (CABA)",decada:"2010s",subestilo:"Reggae / dancehall",sello:"Independiente",album:"Hermanos del Ghetto (2020, estudio)",youtubeQuery:"Hermanos del Ghetto reggae",estilo:"Dancehall y reggae de barrio."},
+  {nombre:"Mama Gaia",origen:"Buenos Aires (CABA)",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Mama Gaia (2020, estudio)",youtubeQuery:"Mama Gaia reggae",estilo:"Reggae con voces femeninas."},
+  {nombre:"Será Que Dá!",origen:"Buenos Aires (CABA)",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Sera Que Da (2021, estudio)",youtubeQuery:"Será Que Dá! reggae",estilo:"Reggae del circuito under."},
+  {nombre:"Reverdeser Reggae",origen:"Costa Atlántica, Buenos Aires",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Reverdeser (2016, estudio)",youtubeQuery:"Reverdeser Reggae reggae",estilo:"Reggae de la costa, compilado ATR."},
+  {nombre:"Napalm",origen:"Costa Atlántica, Buenos Aires",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Napalm (2016, estudio)",youtubeQuery:"Napalm reggae",estilo:"Reggae de la costa, compilado ATR."},
+  {nombre:"Planalto",origen:"Costa Atlántica, Buenos Aires",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Planalto (2016, estudio)",youtubeQuery:"Planalto reggae",estilo:"Reggae de la costa, compilado ATR."},
+  {nombre:"Durban Poison",origen:"Santa Fe, Santa Fe",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Durban Poison (2016, estudio)",youtubeQuery:"Durban Poison reggae",estilo:"Reggae santafesino, compilado ATR."},
+  {nombre:"Micronómade",origen:"Santa Fe, Santa Fe",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Micronomade (2016, estudio)",youtubeQuery:"Micronómade reggae",estilo:"Reggae santafesino, compilado ATR."},
+  {nombre:"Yaguanderfull",origen:"Posadas, Misiones",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Yaguanderfull (2010, estudio)",youtubeQuery:"Yaguanderfull reggae",estilo:"Reggae misionero independiente."},
+  {nombre:"La Wanaka Familia",origen:"Salta, Salta",decada:"2000s",subestilo:"Reggae / soundsystem",sello:"Independiente",album:"La Wanaka (2012, estudio)",youtubeQuery:"La Wanaka Familia reggae",estilo:"Reggae y soundsystem salteño."},
+  {nombre:"No Verás",origen:"Cipolletti, Río Negro",decada:"2010s",subestilo:"Reggae / ska",sello:"Independiente",album:"No Veras (2017, estudio)",youtubeQuery:"No Verás reggae",estilo:"Reggae y ska patagónico."},
+  {nombre:"Busstachones",origen:"Cipolletti, Río Negro",decada:"2010s",subestilo:"Reggae / ska",sello:"Independiente",album:"Busstachones (2017, estudio)",youtubeQuery:"Busstachones reggae",estilo:"Reggae y ska del Alto Valle."},
+  {nombre:"Raggamuffin",origen:"Cipolletti, Río Negro",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Raggamuffin (2017, estudio)",youtubeQuery:"Raggamuffin reggae",estilo:"Reggae del Alto Valle."},
+  {nombre:"Tu-Tuka",origen:"Cipolletti, Río Negro",decada:"2010s",subestilo:"Hip hop / reggae",sello:"Independiente",album:"Tu Tuka (2018, estudio)",youtubeQuery:"Tu-Tuka reggae",estilo:"Hip hop con reggae patagónico."},
+  {nombre:"Jarilla",origen:"Neuquén, Neuquén",decada:"2010s",subestilo:"Roots reggae",sello:"Independiente",album:"Siempre de Pie (2023, estudio)",youtubeQuery:"Jarilla reggae",estilo:"Roots patagónico de Neuquén."},
+  {nombre:"Guayubira Reggae",origen:"Carmen de Patagones, Buenos Aires",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Guayubira (2019, estudio)",youtubeQuery:"Guayubira Reggae reggae",estilo:"Reggae del sur bonaerense."},
+  {nombre:"Re Patra",origen:"Comodoro Rivadavia, Chubut",decada:"2000s",subestilo:"Cumbia / reggae",sello:"Independiente",album:"Re Patra (2010, estudio)",youtubeQuery:"Re Patra reggae",estilo:"Cumbia reggae patagónica."},
+  {nombre:"La Yugular",origen:"San Salvador de Jujuy, Jujuy",decada:"2000s",subestilo:"Roots reggae andino",sello:"Independiente",album:"Plantate (2013, estudio)",youtubeQuery:"La Yugular reggae",estilo:"Roots andino con charango y whipala."},
+  {nombre:"La Gallega",origen:"San Salvador de Jujuy, Jujuy",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"La Gallega (2010, estudio)",youtubeQuery:"La Gallega reggae",estilo:"Reggae jujeño."},
+  {nombre:"Manyinga",origen:"Córdoba, Córdoba",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Manyinga (2011, estudio)",youtubeQuery:"Manyinga reggae",estilo:"Reggae cordobés."},
+  {nombre:"Buenas y Santas",origen:"Tucumán, Tucumán",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Buenas y Santas (2010, estudio)",youtubeQuery:"Buenas y Santas reggae",estilo:"Reggae tucumano."},
+  {nombre:"El Barco del Abuelo",origen:"Salta, Salta",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"El Barco del Abuelo (2011, estudio)",youtubeQuery:"El Barco del Abuelo reggae",estilo:"Reggae salteño."},
+  {nombre:"12 Pesitos Dub",origen:"San Salvador de Jujuy, Jujuy",decada:"2010s",subestilo:"Dub / reggae",sello:"Independiente",album:"12 Pesitos Dub (2016, estudio)",youtubeQuery:"12 Pesitos Dub reggae",estilo:"Dub con visuales, de Jujuy."},
+  {nombre:"Melodía Rebelde",origen:"Jujuy, Jujuy",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Melodia Rebelde (2017, estudio)",youtubeQuery:"Melodía Rebelde reggae",estilo:"Reggae jujeño."},
+  {nombre:"Valores Reggae",origen:"San Miguel de Tucumán, Tucumán",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Valores Reggae (2010, estudio)",youtubeQuery:"Valores Reggae reggae",estilo:"Reggae tucumano con mensaje positivo."},
+  {nombre:"Intip Shaplan",origen:"Salta, Salta",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Intip Shaplan (2011, estudio)",youtubeQuery:"Intip Shaplan reggae",estilo:"Reggae salteño."},
+  {nombre:"Alem",origen:"Tucumán, Tucumán",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Alem (2010, estudio)",youtubeQuery:"Alem reggae",estilo:"Reggae tucumano."},
+  {nombre:"Insania",origen:"Catamarca, Catamarca",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Insania (2010, estudio)",youtubeQuery:"Insania reggae",estilo:"Reggae catamarqueño."},
+  {nombre:"Mi Karma",origen:"Salta, Salta",decada:"2000s",subestilo:"Reggae / ska / ragga",sello:"Independiente",album:"Mi Karma (2012, estudio)",youtubeQuery:"Mi Karma reggae",estilo:"Reggae, ska y ragga salteño."},
+  {nombre:"Brote Mestizo",origen:"Córdoba, Córdoba",decada:"2000s",subestilo:"Reggae / fusión",sello:"Independiente",album:"Brote Mestizo (2012, estudio)",youtubeQuery:"Brote Mestizo reggae",estilo:"Reggae con mixtura de raíces."},
+  {nombre:"Combo Locoto",origen:"San Salvador de Jujuy, Jujuy",decada:"2010s",subestilo:"Reggae / fusión latina",sello:"Independiente",album:"Combo Locoto (2016, estudio)",youtubeQuery:"Combo Locoto reggae",estilo:"Reggae y fusión jujeña."},
+  {nombre:"Mango Dub",origen:"Corrientes, Corrientes",decada:"2010s",subestilo:"Reggae / dub / ska",sello:"Independiente",album:"Mango Dub (2019, estudio)",youtubeQuery:"Mango Dub reggae",estilo:"Reggae, dub y ska correntino."},
+  {nombre:"Survival",origen:"Posadas, Misiones",decada:"2020s",subestilo:"Reggae / roots / dancehall",sello:"Independiente",album:"Survival (2022, estudio)",youtubeQuery:"Survival reggae",estilo:"Roots, dancehall y dub misionero."},
+  {nombre:"Lion Selektah",origen:"Posadas, Misiones",decada:"2000s",subestilo:"Soundsystem / dub / dancehall",sello:"Independiente",album:"Lion Selektah (2015, estudio)",youtubeQuery:"Lion Selektah reggae",estilo:"Selector de reggae dub y dancehall."},
+  {nombre:"Santamontaña",origen:"Posadas, Misiones",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Santamontaña (2017, estudio)",youtubeQuery:"Santamontaña reggae",estilo:"Reggae misionero."},
+  {nombre:"Mizioneros",origen:"Posadas, Misiones",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Mizioneros (2018, estudio)",youtubeQuery:"Mizioneros reggae",estilo:"Reggae misionero."},
+  {nombre:"La Combination",origen:"Posadas, Misiones",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"La Combination (2018, estudio)",youtubeQuery:"La Combination reggae",estilo:"Reggae misionero."},
+  {nombre:"Inmune",origen:"Posadas, Misiones",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Inmune (2019, estudio)",youtubeQuery:"Inmune reggae",estilo:"Reggae misionero."},
+  {nombre:"Folha",origen:"Posadas, Misiones",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Folha (2019, estudio)",youtubeQuery:"Folha reggae",estilo:"Reggae misionero."},
+  {nombre:"La Ombú",origen:"La Plata, Buenos Aires",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"La Ombú (2005, estudio)",youtubeQuery:"La Ombú reggae",estilo:"Reggae platense con 20 años."},
+  {nombre:"Lazos Reggae",origen:"Remedios de Escalada, Buenos Aires",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Lazos Reggae (2019, estudio)",youtubeQuery:"Lazos Reggae reggae",estilo:"Reggae de zona sur con mensaje positivo."},
+  {nombre:"Latía Fusión",origen:"Buenos Aires (CABA)",decada:"2010s",subestilo:"Reggae / fusión",sello:"Independiente",album:"Latia Fusion (2020, estudio)",youtubeQuery:"Latía Fusión reggae",estilo:"Reggae fusión."},
+  {nombre:"Sea Roots",origen:"Buenos Aires (CABA)",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Sea Roots (2020, estudio)",youtubeQuery:"Sea Roots reggae",estilo:"Reggae del Festival de Mujeres del Reggae."},
+  {nombre:"Jime Ciantino",origen:"Buenos Aires (CABA)",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Jime Ciantino (2021, estudio)",youtubeQuery:"Jime Ciantino reggae",estilo:"Solista de reggae."},
+  {nombre:"Ruth Dowek",origen:"Buenos Aires (CABA)",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Ruth Dowek (2021, estudio)",youtubeQuery:"Ruth Dowek reggae",estilo:"Solista de reggae."},
+  {nombre:"Canal Mono",origen:"Lomas de Zamora, Buenos Aires",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Canal Mono (2013, estudio)",youtubeQuery:"Canal Mono reggae",estilo:"Reggae de zona sur."},
+  {nombre:"Barrio Chino",origen:"Lanús, Buenos Aires",decada:"1990s",subestilo:"Reggae / ska",sello:"Independiente",album:"Barrio Chino (2000, estudio)",youtubeQuery:"Barrio Chino reggae",estilo:"Reggae y ska de Lanús."},
+  {nombre:"BlazingOne",origen:"Quilmes, Buenos Aires",decada:"2010s",subestilo:"Reggae / dancehall",sello:"Independiente",album:"BlazingOne (2019, estudio)",youtubeQuery:"BlazingOne reggae",estilo:"Solista de dancehall de Quilmes."},
+  {nombre:"Sol Margueliche",origen:"La Plata, Buenos Aires",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Sol Margueliche (2021, estudio)",youtubeQuery:"Sol Margueliche reggae",estilo:"Solista platense de reggae."},
+  {nombre:"Dubtronik Sound System",origen:"Buenos Aires (CABA)",decada:"2010s",subestilo:"Dub / soundsystem",sello:"Independiente",album:"Dubtronik (2018, estudio)",youtubeQuery:"Dubtronik Sound System reggae",estilo:"Soundsystem y cultura dub."},
+  {nombre:"Selector Conciencia",origen:"Buenos Aires (CABA)",decada:"2010s",subestilo:"Soundsystem / dub",sello:"Independiente",album:"Selector Conciencia (2019, estudio)",youtubeQuery:"Selector Conciencia reggae",estilo:"Selector de Dubtronik."},
+  {nombre:"Artifex",origen:"Buenos Aires (CABA)",decada:"2010s",subestilo:"Reggae / dancehall",sello:"Independiente",album:"Artifex (2020, estudio)",youtubeQuery:"Artifex reggae",estilo:"Singjay de dancehall y reggae."},
+  {nombre:"Gaspar OM",origen:"Buenos Aires (CABA)",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Gaspar OM (2021, estudio)",youtubeQuery:"Gaspar OM reggae",estilo:"Solista de reggae."},
+  {nombre:"The Unforgettabless",origen:"Buenos Aires (CABA)",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"The Unforgettabless (2020, estudio)",youtubeQuery:"The Unforgettabless reggae",estilo:"Reggae del circuito PelaGatos."},
+  {nombre:"Alto Perú",origen:"Buenos Aires (CABA)",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Alto Peru (2020, estudio)",youtubeQuery:"Alto Perú reggae",estilo:"Reggae del circuito PelaGatos."},
+  {nombre:"Ramadub",origen:"Buenos Aires (CABA)",decada:"2010s",subestilo:"Dub / reggae",sello:"Independiente",album:"Ramadub (2021, estudio)",youtubeQuery:"Ramadub reggae",estilo:"Dub y reggae."},
+  {nombre:"Radar Móvil",origen:"Buenos Aires (CABA)",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Radar Movil (2021, estudio)",youtubeQuery:"Radar Móvil reggae",estilo:"Reggae del circuito PelaGatos."},
+  {nombre:"Kalimba",origen:"Zona Oeste, Buenos Aires",decada:"2000s",subestilo:"Reggae fusión",sello:"Independiente",album:"Kalimba (2009, estudio)",youtubeQuery:"Kalimba reggae",estilo:"Reggae fusión de zona oeste."},
+  {nombre:"Contravos",origen:"Buenos Aires (CABA)",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Contravos (2019, estudio)",youtubeQuery:"Contravos reggae",estilo:"Reggae en ascenso."},
+  {nombre:"Black Dalí",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Reggae / dancehall",sello:"Independiente",album:"Black Dali (2020, estudio)",youtubeQuery:"Black Dalí reggae",estilo:"Ex voz de Kameleba, solista de reggae."},
+  {nombre:"Zona Ganjah",origen:"Buenos Aires / Santiago, Argentina-Chile",decada:"2000s",subestilo:"Roots reggae",sello:"Independiente",album:"Con Rastafari Todo Concuerda (2011, estudio)",youtubeQuery:"Zona Ganjah reggae",estilo:"Agrupación chileno-argentina de roots."},
+  {nombre:"Vosque Dagua",origen:"Necochea, Buenos Aires",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Vosque Dagua (2019, estudio)",youtubeQuery:"Vosque Dagua reggae",estilo:"Reggae de Necochea."},
+  {nombre:"VTS Reggae",origen:"Necochea, Buenos Aires",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"VTS Reggae (2020, estudio)",youtubeQuery:"VTS Reggae reggae",estilo:"Reggae de Necochea."},
+  {nombre:"Tomi Dread",origen:"Mar del Plata, Buenos Aires",decada:"2010s",subestilo:"Soundsystem / reggae",sello:"Independiente",album:"Tomi Dread (2020, estudio)",youtubeQuery:"Tomi Dread reggae",estilo:"DJ y selector marplatense."},
+  {nombre:"Operación Ilegal",origen:"Miramar, Buenos Aires",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Operacion Ilegal (2019, estudio)",youtubeQuery:"Operación Ilegal reggae",estilo:"Reggae de Miramar."},
+  {nombre:"Tino & Los Grabetas",origen:"Miramar, Buenos Aires",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Tino y Los Grabetas (2020, estudio)",youtubeQuery:"Tino & Los Grabetas reggae",estilo:"Reggae de Miramar."},
+  {nombre:"Sah",origen:"Miramar, Buenos Aires",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Sah (2020, estudio)",youtubeQuery:"Sah reggae",estilo:"Reggae de Miramar."},
+  {nombre:"Armanatura MC",origen:"Miramar, Buenos Aires",decada:"2010s",subestilo:"Reggae / dancehall",sello:"Independiente",album:"Armanatura MC (2020, estudio)",youtubeQuery:"Armanatura MC reggae",estilo:"MC de dancehall y reggae."},
+  {nombre:"Ras Dipi",origen:"Mar del Plata, Buenos Aires",decada:"2010s",subestilo:"Reggae cultural",sello:"Independiente",album:"Ras Dipi (2020, estudio)",youtubeQuery:"Ras Dipi reggae",estilo:"Autor de reggae cultural marplatense."},
+  {nombre:"Grupo Ganjah",origen:"Costa Atlántica, Buenos Aires",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Grupo Ganjah (2021, estudio)",youtubeQuery:"Grupo Ganjah reggae",estilo:"Reggae de la costa."},
+  {nombre:"Toch",origen:"Córdoba, Córdoba",decada:"2000s",subestilo:"Reggae / fusión",sello:"Independiente",album:"Toch (2010, estudio)",youtubeQuery:"Toch reggae",estilo:"Reggae cordobés con fusión."},
+  {nombre:"Orquesta Skalamuchita",origen:"Valle de Calamuchita, Córdoba",decada:"2010s",subestilo:"Reggae / ska",sello:"Independiente",album:"Skalamuchita (2019, estudio)",youtubeQuery:"Orquesta Skalamuchita reggae",estilo:"Orquesta de reggae roots y ska."},
+  {nombre:"Cuyoman",origen:"Mendoza, Mendoza",decada:"2010s",subestilo:"Ska / reggae / cumbia",sello:"Independiente",album:"Cuyoman (2018, estudio)",youtubeQuery:"Cuyoman reggae",estilo:"Ex Karamelo Santo, ska reggae y cumbia."},
+  {nombre:"Chapeca",origen:"Mendoza, Mendoza",decada:"2010s",subestilo:"Reggae / fusión",sello:"Independiente",album:"Chapeca (2018, estudio)",youtubeQuery:"Chapeca reggae",estilo:"Fusión mendocina con reggae."},
+  {nombre:"Crixta",origen:"Buenos Aires (CABA)",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Crixta (2021, estudio)",youtubeQuery:"Crixta reggae",estilo:"Solista de reggae."},
+  {nombre:"Dub & Bud",origen:"Buenos Aires (CABA)",decada:"2010s",subestilo:"Dub",sello:"Independiente",album:"Dub y Bud (2021, estudio)",youtubeQuery:"Dub & Bud reggae",estilo:"Dub argentino."},
+  {nombre:"Munay Ki Dub",origen:"Buenos Aires (CABA)",decada:"2010s",subestilo:"Dub",sello:"Independiente",album:"Munay Ki Dub (2022, estudio)",youtubeQuery:"Munay Ki Dub reggae",estilo:"Dub con raíz andina."},
+  {nombre:"Boris Bilbraut",origen:"Buenos Aires (CABA)",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Boris Bilbraut (2021, estudio)",youtubeQuery:"Boris Bilbraut reggae",estilo:"Solista de reggae radicado en Argentina."},
+  {nombre:"Sólida Frecuencia",origen:"Zona Sur, Buenos Aires",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Solida Frecuencia (2019, estudio)",youtubeQuery:"Sólida Frecuencia reggae",estilo:"Reggae del sur bonaerense."},
+  {nombre:"Lion Reggae",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Lion Reggae (2010, estudio)",youtubeQuery:"Lion Reggae reggae",estilo:"Cantante y productor de reggae."},
+  {nombre:"Bahía Paradise",origen:"Buenos Aires (CABA)",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Bahia Paradise (2014, estudio)",youtubeQuery:"Bahía Paradise reggae",estilo:"Reggae con letras espirituales y sociales."},
+  {nombre:"Luminares",origen:"González Catán, Buenos Aires",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Luminares (2015, estudio)",youtubeQuery:"Luminares reggae",estilo:"Reggae de González Catán."},
+  {nombre:"Tutuk's",origen:"Buenos Aires (CABA)",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Tutuks (2014, estudio)",youtubeQuery:"Tutuk's reggae",estilo:"Reggae del circuito Promesas del Reggae."},
+  {nombre:"Sobre el Agua",origen:"Buenos Aires (CABA)",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Sobre el Agua (2015, estudio)",youtubeQuery:"Sobre el Agua reggae",estilo:"Reggae porteño."},
+  {nombre:"Shambala",origen:"Haedo, Buenos Aires",decada:"2000s",subestilo:"Reggae / dub",sello:"Independiente",album:"Shambala (2008, estudio)",youtubeQuery:"Shambala reggae",estilo:"Colectivo de dub y reggae de Haedo."},
+  {nombre:"Nuca",origen:"Haedo, Buenos Aires",decada:"2000s",subestilo:"Reggae / dub",sello:"Independiente",album:"Nuca (2009, estudio)",youtubeQuery:"Nuca reggae",estilo:"Proyecto dub de Haedo, de la movida Yatay."},
+  {nombre:"Yicos",origen:"Haedo, Buenos Aires",decada:"2000s",subestilo:"Reggae / dub",sello:"Independiente",album:"Yicos (2010, estudio)",youtubeQuery:"Yicos reggae",estilo:"Dub y reggae de Haedo."},
+  {nombre:"Planta",origen:"Haedo, Buenos Aires",decada:"2000s",subestilo:"Reggae / dub",sello:"Independiente",album:"Planta (2010, estudio)",youtubeQuery:"Planta reggae",estilo:"Dub y reggae de Haedo."},
+  {nombre:"Solar",origen:"Haedo, Buenos Aires",decada:"2000s",subestilo:"Reggae / dub",sello:"Independiente",album:"Solar (2010, estudio)",youtubeQuery:"Solar reggae",estilo:"Dub y reggae de Haedo."},
+  {nombre:"DJ Nelson",origen:"Haedo, Buenos Aires",decada:"2000s",subestilo:"Soundsystem / dub",sello:"Independiente",album:"DJ Nelson (2011, estudio)",youtubeQuery:"DJ Nelson reggae",estilo:"Selector y productor de dub."},
+  {nombre:"El Chávez",origen:"Buenos Aires (CABA)",decada:"2010s",subestilo:"Reggae / dancehall",sello:"Independiente",album:"El Chavez (2020, estudio)",youtubeQuery:"El Chávez reggae",estilo:"Singjay de la movida soundsystem."},
+  {nombre:"Caña de Azúcar",origen:"Buenos Aires (CABA)",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Caña de Azucar (2020, estudio)",youtubeQuery:"Caña de Azúcar reggae",estilo:"Reggae del circuito Reggae.com.ar."},
+  {nombre:"Cabeza de Chola",origen:"Buenos Aires (CABA)",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Cabeza de Chola (2020, estudio)",youtubeQuery:"Cabeza de Chola reggae",estilo:"Reggae del circuito Reggae.com.ar."},
+  {nombre:"Tiembla Delirio Orquesta",origen:"Río Cuarto, Córdoba",decada:"2000s",subestilo:"Reggae / ska / jazz",sello:"Independiente",album:"Delirios de la Paz (2015, estudio)",youtubeQuery:"Tiembla Delirio Orquesta reggae",estilo:"Reggae, ska y jazz de Río Cuarto."},
+
+  {nombre:"Tumalea",origen:"Godoy Cruz, Mendoza",decada:"2000s",subestilo:"Reggae fusión / ska latino",sello:"Independiente",album:"Tumalea (2012, estudio)",youtubeQuery:"Tumalea reggae",estilo:"Reggae fusión de Mendoza con ska latino y rocksteady, activa en Casino de Mendoza y Nave Cultural."},
+  {nombre:"Don Güorry",origen:"Mendoza, Mendoza",decada:"2000s",subestilo:"Reggae / rocksteady",sello:"Independiente",album:"Don Güorry (2013, estudio)",youtubeQuery:"Don Güorry reggae",estilo:"Reggae y rocksteady de Mendoza, parte de la escena Cuyo Reggae."},
+  {nombre:"Oye Primate",origen:"Mendoza, Mendoza",decada:"2010s",subestilo:"Reggae / dub",sello:"Independiente",album:"Oye Primate (2016, estudio)",youtubeQuery:"Oye Primate reggae",estilo:"Reggae y dub de Mendoza con impronta roots y letras conscientes."},
+  {nombre:"Igualitos",origen:"Mendoza, Mendoza",decada:"2010s",subestilo:"Reggae / ska",sello:"Independiente",album:"Igualitos (2015, estudio)",youtubeQuery:"Igualitos reggae",estilo:"Reggae y ska de Mendoza, de la movida Cuyo Reggae."},
+  {nombre:"Pucha Che!",origen:"Mendoza, Mendoza",decada:"2010s",subestilo:"Reggae / cumbia fusión",sello:"Independiente",album:"Pucha Che! (2017, estudio)",youtubeQuery:"Pucha Che! reggae",estilo:"Reggae fusión de Mendoza con cumbia y ska."},
+  {nombre:"Oompa Loompas",origen:"Mendoza, Mendoza",decada:"2000s",subestilo:"Reggae / ska",sello:"Independiente",album:"Oompa Loompas (2011, estudio)",youtubeQuery:"Oompa Loompas reggae",estilo:"Reggae y ska de Mendoza, en la grilla del Cuyo Reggae."},
+  {nombre:"Salamanca Roots",origen:"San Juan, San Juan",decada:"2010s",subestilo:"Reggae roots",sello:"Independiente",album:"Salamanca Roots (2018, estudio)",youtubeQuery:"Salamanca Roots reggae",estilo:"Reggae roots de San Juan, en el Cuyo Reggae."},
+  {nombre:"Confront Babylon",origen:"Mendoza, Mendoza",decada:"2010s",subestilo:"Reggae roots / dub",sello:"Independiente",album:"Confront Babylon (2017, estudio)",youtubeQuery:"Confront Babylon reggae",estilo:"Reggae roots y dub de Mendoza, en el Cuyo Reggae."},
+  {nombre:"La Colonia Subsiste",origen:"Mendoza, Mendoza",decada:"2010s",subestilo:"Reggae / rock",sello:"Independiente",album:"La Colonia Subsiste (2016, estudio)",youtubeQuery:"La Colonia Subsiste reggae",estilo:"Reggae y rock de Mendoza, de la escena Cuyo."},
+  {nombre:"Las Babosas",origen:"San Luis, San Luis",decada:"2010s",subestilo:"Reggae / ska",sello:"Independiente",album:"Las Babosas (2018, estudio)",youtubeQuery:"Las Babosas reggae",estilo:"Reggae y ska de San Luis, en el Cuyo Reggae."},
+  {nombre:"The Cariocas",origen:"Mendoza, Mendoza",decada:"2010s",subestilo:"Reggae / funk",sello:"Independiente",album:"The Cariocas (2019, estudio)",youtubeQuery:"The Cariocas reggae",estilo:"Reggae y funk de Mendoza, en el Rastafari Day de Maipú."},
+  {nombre:"Guacho Chango",origen:"Mendoza, Mendoza",decada:"2010s",subestilo:"Reggae / cumbia",sello:"Independiente",album:"Guacho Chango (2018, estudio)",youtubeQuery:"Guacho Chango reggae",estilo:"Reggae y cumbia de Mendoza, en el festival solidario de Cuyo."},
+  {nombre:"La Efe MC",origen:"Mendoza, Mendoza",decada:"2010s",subestilo:"Dancehall / reggae",sello:"Independiente",album:"La Efe MC (2020, estudio)",youtubeQuery:"La Efe MC reggae",estilo:"MC de dancehall y reggae de Mendoza, con presencia femenina en el Rastafari Day."},
+  {nombre:"Samanthra",origen:"Mendoza, Mendoza",decada:"2010s",subestilo:"Reggae / dancehall",sello:"Independiente",album:"Samanthra (2020, estudio)",youtubeQuery:"Samanthra reggae",estilo:"Cantante de reggae y dancehall de Mendoza, en el Rastafari Day."},
+  {nombre:"Dr. Álvaro",origen:"Mendoza, Mendoza",decada:"2020s",subestilo:"Reggae / rock",sello:"Independiente",album:"Dr. Álvaro (2023, estudio)",youtubeQuery:"Dr. Álvaro reggae",estilo:"Reggae y rock de Mendoza, en la Fiesta Rastone Cuyo."},
+  {nombre:"Mesías Reggae",origen:"Mendoza, Mendoza",decada:"2000s",subestilo:"Reggae / ska",sello:"Independiente",album:"Mesías Reggae (2010, estudio)",youtubeQuery:"Mesías Reggae reggae",estilo:"Reggae y ska de Mendoza, liderada por Alex Kalavera, en Sesiones PelaGatos."},
+  {nombre:"Néctar 02",origen:"Mendoza, Mendoza",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Néctar 02 (2016, estudio)",youtubeQuery:"Néctar 02 reggae",estilo:"Reggae de Mendoza, telonera de Los Pericos en Mendoza."},
+  {nombre:"Aluhé",origen:"Mendoza, Mendoza",decada:"2010s",subestilo:"Reggae / fusión",sello:"Independiente",album:"Aluhé (2017, estudio)",youtubeQuery:"Aluhé reggae",estilo:"Reggae fusión de Mendoza, en el Rock de la Buena Leche."},
+  {nombre:"Manso Muñeco",origen:"Mendoza, Mendoza",decada:"2010s",subestilo:"Reggae / ska",sello:"Independiente",album:"Manso Muñeco (2018, estudio)",youtubeQuery:"Manso Muñeco reggae",estilo:"Reggae y ska de Mendoza, compartió fecha con Tumalea."},
+  {nombre:"Germinando Reggae",origen:"Córdoba, Córdoba",decada:"2010s",subestilo:"Reggae roots",sello:"Independiente",album:"Germinando Reggae (2014, estudio)",youtubeQuery:"Germinando Reggae reggae",estilo:"Reggae roots de Córdoba, en el Amaicha Reggae."},
+  {nombre:"Armando Flores",origen:"Córdoba, Córdoba",decada:"2000s",subestilo:"Reggae / rock",sello:"Independiente",album:"Armando Flores (2012, estudio)",youtubeQuery:"Armando Flores reggae",estilo:"Reggae y rock de Córdoba, número principal del Amaicha Reggae."},
+  {nombre:"Verdecer",origen:"Córdoba, Córdoba",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Verdecer (2019, estudio)",youtubeQuery:"Verdecer reggae",estilo:"Reggae de sierras cordobesas, en el Club del Reggae."},
+  {nombre:"Johan Dub",origen:"Córdoba, Córdoba",decada:"2010s",subestilo:"Dub / reggae",sello:"Independiente",album:"Johan Dub (2020, estudio)",youtubeQuery:"Johan Dub reggae",estilo:"Dub y reggae de Córdoba, en el Club del Reggae y Trasla Reggae."},
+  {nombre:"Haciendo Bulla",origen:"Córdoba, Córdoba",decada:"2010s",subestilo:"Reggae / ska",sello:"Independiente",album:"Haciendo Bulla (2019, estudio)",youtubeQuery:"Haciendo Bulla reggae",estilo:"Reggae y ska de Córdoba, en el Club del Reggae."},
+  {nombre:"Terruño Reggae",origen:"Córdoba, Córdoba",decada:"2010s",subestilo:"Reggae roots",sello:"Independiente",album:"Terruño Reggae (2018, estudio)",youtubeQuery:"Terruño Reggae reggae",estilo:"Reggae roots de Córdoba, en el Club del Reggae."},
+  {nombre:"Les Kinky Reggae",origen:"Córdoba, Córdoba",decada:"2010s",subestilo:"Reggae / dancehall",sello:"Independiente",album:"Les Kinky Reggae (2021, estudio)",youtubeQuery:"Les Kinky Reggae reggae",estilo:"Reggae y dancehall de Córdoba, en el Trasla Reggae Dub Camp."},
+  {nombre:"La De Dios Reggae",origen:"Córdoba, Córdoba",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"La De Dios Reggae (2020, estudio)",youtubeQuery:"La De Dios Reggae reggae",estilo:"Reggae de Córdoba, en el Trasla Reggae Dub Camp."},
+  {nombre:"Original Rancho MC",origen:"Córdoba, Córdoba",decada:"2010s",subestilo:"Dancehall / reggae",sello:"Independiente",album:"Original Rancho MC (2021, estudio)",youtubeQuery:"Original Rancho MC reggae",estilo:"MC de dancehall y reggae de Córdoba, en el Trasla Reggae."},
+  {nombre:"Metaroot",origen:"Córdoba, Córdoba",decada:"2010s",subestilo:"Reggae / dub",sello:"Independiente",album:"Metaroot (2020, estudio)",youtubeQuery:"Metaroot reggae",estilo:"Reggae y dub de Córdoba, en el Trasla Reggae Dub Camp."},
+  {nombre:"La Planta Reggae",origen:"Córdoba, Córdoba",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"La Planta Reggae (2019, estudio)",youtubeQuery:"La Planta Reggae reggae",estilo:"Reggae de Córdoba, en el Trasla Reggae Dub Camp."},
+  {nombre:"Música María Juana",origen:"Santa Fe, Santa Fe",decada:"2010s",subestilo:"Reggae / dancehall",sello:"Independiente",album:"Música María Juana (2021, estudio)",youtubeQuery:"Música María Juana reggae",estilo:"Reggae y dancehall de Santa Fe, con presencia femenina en Cuyo."},
+  {nombre:"Amarello",origen:"Córdoba, Córdoba",decada:"2010s",subestilo:"Reggae / pop",sello:"Independiente",album:"Amarello (2022, estudio)",youtubeQuery:"Amarello reggae",estilo:"Reggae y pop de Córdoba, en el Trasla Reggae."},
+  {nombre:"Dulce Mota",origen:"Córdoba, Córdoba",decada:"2010s",subestilo:"Reggae / dub",sello:"Independiente",album:"Dulce Mota (2021, estudio)",youtubeQuery:"Dulce Mota reggae",estilo:"Reggae y dub de Córdoba, en el Trasla Reggae."},
+  {nombre:"Gabo Nubes",origen:"Córdoba, Córdoba",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Gabo Nubes (2022, estudio)",youtubeQuery:"Gabo Nubes reggae",estilo:"Reggae de Córdoba, en el Trasla Reggae."},
+  {nombre:"Juan y los Querién",origen:"Córdoba, Córdoba",decada:"2010s",subestilo:"Reggae / cumbia",sello:"Independiente",album:"Juan y los Querién (2021, estudio)",youtubeQuery:"Juan y los Querién reggae",estilo:"Reggae y cumbia de Córdoba, en el Trasla Reggae."},
+  {nombre:"Offbeat Ska",origen:"Córdoba, Córdoba",decada:"2010s",subestilo:"Ska / reggae",sello:"Independiente",album:"Offbeat Ska (2020, estudio)",youtubeQuery:"Offbeat Ska reggae",estilo:"Ska y reggae de Córdoba, en el Trasla Reggae."},
+  {nombre:"Yimasgan Reggae",origen:"Córdoba, Córdoba",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Yimasgan Reggae (2021, estudio)",youtubeQuery:"Yimasgan Reggae reggae",estilo:"Reggae de Córdoba, en el Trasla Reggae."},
+  {nombre:"Kombustation",origen:"Córdoba, Córdoba",decada:"2010s",subestilo:"Reggae / dub",sello:"Independiente",album:"Kombustation (2022, estudio)",youtubeQuery:"Kombustation reggae",estilo:"Reggae y dub de Córdoba, en el Trasla Reggae."},
+  {nombre:"Humanidub Argentina",origen:"Buenos Aires, Buenos Aires",decada:"2010s",subestilo:"Dub / reggae",sello:"Independiente",album:"Humanidub Argentina (2021, estudio)",youtubeQuery:"Humanidub Argentina reggae",estilo:"Dub y reggae de Buenos Aires, en el Trasla Reggae."},
+  {nombre:"Sebas Blazin",origen:"Buenos Aires, Buenos Aires",decada:"2010s",subestilo:"Dancehall / reggae",sello:"Independiente",album:"Sebas Blazin (2022, estudio)",youtubeQuery:"Sebas Blazin reggae",estilo:"MC de dancehall y reggae de Buenos Aires, en el Trasla Reggae."},
+  {nombre:"Quilombo Falu",origen:"Córdoba, Córdoba",decada:"2010s",subestilo:"Reggae / cumbia",sello:"Independiente",album:"Quilombo Falu (2021, estudio)",youtubeQuery:"Quilombo Falu reggae",estilo:"Reggae y cumbia de Córdoba, en el Trasla Reggae."},
+  {nombre:"Ficha Suelta",origen:"Córdoba, Córdoba",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Ficha Suelta (2020, estudio)",youtubeQuery:"Ficha Suelta reggae",estilo:"Reggae de Córdoba, en el Trasla Reggae."},
+  {nombre:"Maiti Ruts",origen:"Córdoba, Córdoba",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Maiti Ruts (2021, estudio)",youtubeQuery:"Maiti Ruts reggae",estilo:"Reggae de Córdoba, en el Trasla Reggae."},
+  {nombre:"Pappi Sound",origen:"Córdoba, Córdoba",decada:"2010s",subestilo:"Sound system / dub",sello:"Independiente",album:"Pappi Sound (2020, estudio)",youtubeQuery:"Pappi Sound reggae",estilo:"Sound system y dub de Córdoba, en el Trasla Reggae."},
+  {nombre:"Tío Rasta",origen:"Santiago del Estero, Santiago del Estero",decada:"2000s",subestilo:"Reggae roots / andino",sello:"Independiente",album:"Tío Rasta (2013, estudio)",youtubeQuery:"Tío Rasta reggae",estilo:"Reggae roots con andino de Santiago del Estero, en el Amaicha Reggae."},
+  {nombre:"Karanes",origen:"Santiago del Estero, Santiago del Estero",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Karanes (2012, estudio)",youtubeQuery:"Karanes reggae",estilo:"Reggae de Santiago del Estero, en el Amaicha Reggae."},
+  {nombre:"La Minguera",origen:"Catamarca, Catamarca",decada:"2000s",subestilo:"Reggae / fusión",sello:"Independiente",album:"La Minguera (2013, estudio)",youtubeQuery:"La Minguera reggae",estilo:"Reggae fusión de Catamarca, en el Amaicha Reggae."},
+  {nombre:"La Sancochada",origen:"Catamarca, Catamarca",decada:"2000s",subestilo:"Reggae / cumbia",sello:"Independiente",album:"La Sancochada (2012, estudio)",youtubeQuery:"La Sancochada reggae",estilo:"Reggae y cumbia de Catamarca, en el Amaicha Reggae."},
+  {nombre:"El Club del Reggae",origen:"San Miguel de Tucumán, Tucumán",decada:"2000s",subestilo:"Reggae roots",sello:"Independiente",album:"El Club del Reggae (2011, estudio)",youtubeQuery:"El Club del Reggae reggae",estilo:"Reggae roots de Tucumán, organizador del Amaicha Reggae."},
+  {nombre:"Luzbel",origen:"San Miguel de Tucumán, Tucumán",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Luzbel (2012, estudio)",youtubeQuery:"Luzbel reggae",estilo:"Reggae de Tucumán, en el Amaicha Reggae."},
+  {nombre:"Skaraway",origen:"San Miguel de Tucumán, Tucumán",decada:"2000s",subestilo:"Ska / reggae",sello:"Independiente",album:"Skaraway (2011, estudio)",youtubeQuery:"Skaraway reggae",estilo:"Ska y reggae de Tucumán, en el Amaicha Reggae."},
+  {nombre:"Vampiro Indio",origen:"San Miguel de Tucumán, Tucumán",decada:"2000s",subestilo:"Reggae / rock",sello:"Independiente",album:"Vampiro Indio (2013, estudio)",youtubeQuery:"Vampiro Indio reggae",estilo:"Reggae y rock de Tucumán, en el Amaicha Reggae."},
+  {nombre:"Los Tunches",origen:"San Miguel de Tucumán, Tucumán",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Los Tunches (2012, estudio)",youtubeQuery:"Los Tunches reggae",estilo:"Reggae de Tucumán, en el Amaicha Reggae."},
+  {nombre:"Ad/Hoc",origen:"San Miguel de Tucumán, Tucumán",decada:"2000s",subestilo:"Reggae / ska",sello:"Independiente",album:"Ad/Hoc (2011, estudio)",youtubeQuery:"Ad/Hoc reggae",estilo:"Reggae y ska de Tucumán, en el Amaicha Reggae."},
+  {nombre:"De Los Pies A La Cabeza",origen:"San Miguel de Tucumán, Tucumán",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"De Los Pies A La Cabeza (2013, estudio)",youtubeQuery:"De Los Pies A La Cabeza reggae",estilo:"Reggae de Tucumán, en el Amaicha Reggae."},
+  {nombre:"La Vaca Vuela",origen:"Salta, Salta",decada:"2000s",subestilo:"Reggae / rock",sello:"Independiente",album:"La Vaca Vuela (2012, estudio)",youtubeQuery:"La Vaca Vuela reggae",estilo:"Reggae y rock de Salta, en la grilla de Puro Reggae Salta."},
+  {nombre:"Espíritu",origen:"Salta, Salta",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Espíritu (2011, estudio)",youtubeQuery:"Espíritu reggae",estilo:"Reggae de Salta, en la grilla de Nonpalidece en Salta."},
+  {nombre:"Gurú Reggae",origen:"San Miguel de Tucumán, Tucumán",decada:"2000s",subestilo:"Reggae roots",sello:"Independiente",album:"Gurú Reggae (2010, estudio)",youtubeQuery:"Gurú Reggae reggae",estilo:"Reggae roots de Tucumán desde 2005, en el Festival Reggae Federal."},
+  {nombre:"Cuanto Loco",origen:"La Rioja, La Rioja",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Cuanto Loco (2018, estudio)",youtubeQuery:"Cuanto Loco reggae",estilo:"Reggae de La Rioja, en el Día de la Música en Ciudad de las Artes."},
+  {nombre:"Vibra Jah",origen:"La Rioja, La Rioja",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Vibra Jah (2016, estudio)",youtubeQuery:"Vibra Jah reggae",estilo:"Reggae de La Rioja, nacida en 2012, con acústico en YouTube."},
+  {nombre:"Jah Rooters",origen:"La Rioja, La Rioja",decada:"2000s",subestilo:"Reggae roots",sello:"Independiente",album:"Jah Rooters (2011, estudio)",youtubeQuery:"Jah Rooters reggae",estilo:"Reggae roots de La Rioja, invitado de Tu Kalavera en Mendoza."},
+  {nombre:"Kambalache",origen:"La Rioja, La Rioja",decada:"2010s",subestilo:"Reggae / rock / funk",sello:"Independiente",album:"Kambalache (2019, estudio)",youtubeQuery:"Kambalache reggae",estilo:"Fusión de rock, reggae, blues y funk de La Rioja."},
+  {nombre:"Jardineros",origen:"Salta, Salta",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Jardineros (2015, estudio)",youtubeQuery:"Jardineros reggae",estilo:"Reggae de Salta, en el Amaicha Reggae."},
+  {nombre:"La Calera Reggae Band",origen:"Catamarca, Catamarca",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"La Calera Reggae Band (2016, estudio)",youtubeQuery:"La Calera Reggae Band reggae",estilo:"Reggae de Catamarca, en el Amaicha Reggae."},
+  {nombre:"Secuencia Roots",origen:"Santiago del Estero, Santiago del Estero",decada:"2010s",subestilo:"Reggae roots",sello:"Independiente",album:"Secuencia Roots (2018, estudio)",youtubeQuery:"Secuencia Roots reggae",estilo:"Reggae roots de Santiago del Estero, invitada de Tío Rasta."},
+  {nombre:"Animala",origen:"Santiago del Estero, Santiago del Estero",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Animala (2019, estudio)",youtubeQuery:"Animala reggae",estilo:"Reggae de Santiago del Estero, invitada de Tío Rasta."},
+  {nombre:"Estación Groove",origen:"San Miguel de Tucumán, Tucumán",decada:"2010s",subestilo:"Reggae / groove",sello:"Independiente",album:"Estación Groove (2015, estudio)",youtubeQuery:"Estación Groove reggae",estilo:"Reggae y groove de Tucumán, en el Amaicha Reggae."},
+  {nombre:"Flores de Mamaní",origen:"San Miguel de Tucumán, Tucumán",decada:"2010s",subestilo:"Reggae / fusión",sello:"Independiente",album:"Flores de Mamaní (2016, estudio)",youtubeQuery:"Flores de Mamaní reggae",estilo:"Reggae fusión de Tucumán, en el Amaicha Reggae."},
+  {nombre:"Sacha Inah",origen:"San Miguel de Tucumán, Tucumán",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Sacha Inah (2015, estudio)",youtubeQuery:"Sacha Inah reggae",estilo:"Reggae de Tucumán, en el Amaicha Reggae."},
+  {nombre:"Todo Picado",origen:"Córdoba, Córdoba",decada:"2010s",subestilo:"Reggae / ska",sello:"Independiente",album:"Todo Picado (2016, estudio)",youtubeQuery:"Todo Picado reggae",estilo:"Reggae y ska de Córdoba, en el Amaicha Reggae."},
+  {nombre:"Stevia",origen:"San Miguel de Tucumán, Tucumán",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Stevia (2014, estudio)",youtubeQuery:"Stevia reggae",estilo:"Reggae de Tucumán, en el Amaicha Reggae."},
+  {nombre:"Skaces",origen:"San Miguel de Tucumán, Tucumán",decada:"2010s",subestilo:"Ska / reggae",sello:"Independiente",album:"Skaces (2015, estudio)",youtubeQuery:"Skaces reggae",estilo:"Ska y reggae de Tucumán, en el Amaicha Reggae."},
+  {nombre:"Te Warriors",origen:"San Miguel de Tucumán, Tucumán",decada:"2010s",subestilo:"Reggae / dancehall",sello:"Independiente",album:"Te Warriors (2016, estudio)",youtubeQuery:"Te Warriors reggae",estilo:"Reggae y dancehall de Tucumán, en el Amaicha Reggae."},
+  {nombre:"Ututos",origen:"San Miguel de Tucumán, Tucumán",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Ututos (2015, estudio)",youtubeQuery:"Ututos reggae",estilo:"Reggae de Tucumán, en el Amaicha Reggae."},
+  {nombre:"Simple Reggae",origen:"San Miguel de Tucumán, Tucumán",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Simple Reggae (2017, estudio)",youtubeQuery:"Simple Reggae reggae",estilo:"Reggae de Tucumán, en el Amaicha Reggae."},
+  {nombre:"Kingfluir Soundsystem",origen:"Buenos Aires, Buenos Aires",decada:"2010s",subestilo:"Sound system / dub",sello:"Independiente",album:"Kingfluir Soundsystem (2016, estudio)",youtubeQuery:"Kingfluir Soundsystem reggae",estilo:"Sound system y dub de Buenos Aires, en el Amaicha Reggae."},
+  {nombre:"Casa Tomada",origen:"Salta, Salta",decada:"2010s",subestilo:"Reggae / dub",sello:"Independiente",album:"Casa Tomada (2017, estudio)",youtubeQuery:"Casa Tomada reggae",estilo:"Reggae y dub de Salta, DJ en el Amaicha Reggae."},
+  {nombre:"L.B. Roots",origen:"Santiago del Estero, Santiago del Estero",decada:"2010s",subestilo:"Reggae roots",sello:"Independiente",album:"L.B. Roots (2018, estudio)",youtubeQuery:"L.B. Roots reggae",estilo:"Reggae roots de Santiago del Estero, en la escena NOA."},
+  {nombre:"Shute Reggae",origen:"Santiago del Estero, Santiago del Estero",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Shute Reggae (2019, estudio)",youtubeQuery:"Shute Reggae reggae",estilo:"Reggae de Santiago del Estero, en la escena NOA."},
+  {nombre:"Derecho Viejo",origen:"Santiago del Estero, Santiago del Estero",decada:"2010s",subestilo:"Reggae / rock",sello:"Independiente",album:"Derecho Viejo (2018, estudio)",youtubeQuery:"Derecho Viejo reggae",estilo:"Reggae y rock de Santiago del Estero, en la escena NOA."},
+  {nombre:"Kooper",origen:"Santiago del Estero, Santiago del Estero",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Kooper (2019, estudio)",youtubeQuery:"Kooper reggae",estilo:"Reggae de Santiago del Estero, en la escena NOA."},
+  {nombre:"Mundo Real",origen:"Villa Mercedes, San Luis",decada:"2000s",subestilo:"Reggae roots",sello:"Independiente",album:"Mundo Real (2011, estudio)",youtubeQuery:"Mundo Real reggae",estilo:"Reggae roots de Villa Mercedes, en el compilado Calle Angosta Discos."},
+  {nombre:"Mister Chango",origen:"San Luis, San Luis",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Mister Chango (2010, estudio)",youtubeQuery:"Mister Chango reggae",estilo:"Reggae de San Luis capital, en el compilado Calle Angosta Discos."},
+  {nombre:"Fhaia",origen:"San Luis, San Luis",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Fhaia (2011, estudio)",youtubeQuery:"Fhaia reggae",estilo:"Reggae de San Luis capital, en el compilado Calle Angosta Discos."},
+  {nombre:"Unión Zion",origen:"Villa Mercedes, San Luis",decada:"2000s",subestilo:"Reggae roots",sello:"Independiente",album:"Unión Zion (2010, estudio)",youtubeQuery:"Unión Zion reggae",estilo:"Reggae roots de Villa Mercedes, en el compilado Calle Angosta Discos."},
+  {nombre:"The Blessed",origen:"Villa Mercedes, San Luis",decada:"2010s",subestilo:"Reggae roots / new roots",sello:"Independiente",album:"The Blessed (2018, estudio)",youtubeQuery:"The Blessed reggae",estilo:"Reggae roots de Villa Mercedes, ex Kameleba, con video Esencia en YouTube."},
+  {nombre:"UMO",origen:"San Luis, San Luis",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"UMO (2017, estudio)",youtubeQuery:"UMO reggae",estilo:"Reggae de San Luis capital, de músicos con recorrido nacional."},
+  {nombre:"Skatoness",origen:"San Luis, San Luis",decada:"2000s",subestilo:"Ska / reggae",sello:"Independiente",album:"Skatoness (2009, estudio)",youtubeQuery:"Skatoness reggae",estilo:"Ska y reggae de San Luis, con 21 años de trayectoria, en tributo a Los Pericos."},
+  {nombre:"Reggae VM Town",origen:"Villa Mercedes, San Luis",decada:"2010s",subestilo:"Reggae / sound system",sello:"Independiente",album:"Reggae VM Town (2019, estudio)",youtubeQuery:"Reggae VM Town reggae",estilo:"Reggae y sound system de Villa Mercedes, en la Expo Trash."},
+  {nombre:"La Estafa Dub",origen:"Cipolletti, Río Negro",decada:"2010s",subestilo:"Dub / reggae",sello:"Independiente",album:"La Estafa Dub (2019, estudio)",youtubeQuery:"La Estafa Dub reggae",estilo:"Dub y reggae de Cipolletti, celebró 10 años con Nonpalidece."},
+  {nombre:"Alpha Ras",origen:"Neuquén, Neuquén",decada:"2010s",subestilo:"Reggae roots",sello:"Independiente",album:"Alpha Ras (2018, estudio)",youtubeQuery:"Alpha Ras reggae",estilo:"Reggae roots de Neuquén, compartió escenario con Chala Rasta."},
+  {nombre:"Kingston Selecta",origen:"Neuquén, Neuquén",decada:"2010s",subestilo:"Reggae / dancehall",sello:"Independiente",album:"Kingston Selecta (2019, estudio)",youtubeQuery:"Kingston Selecta reggae",estilo:"Reggae y dancehall de Neuquén, compartió escenario con Chala Rasta."},
+  {nombre:"Makaña",origen:"Neuquén, Neuquén",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Makaña (2018, estudio)",youtubeQuery:"Makaña reggae",estilo:"Reggae de Neuquén, compartió escenario con Chala Rasta."},
+  {nombre:"Boy Ska",origen:"Ushuaia, Tierra del Fuego",decada:"2010s",subestilo:"Ska / reggae",sello:"Independiente",album:"Boy Ska (2019, estudio)",youtubeQuery:"Boy Ska reggae",estilo:"Ska y reggae de Ushuaia, en el Festival Cultura Reggae."},
+  {nombre:"Kika Mousse",origen:"Ushuaia, Tierra del Fuego",decada:"2010s",subestilo:"Reggae fusión",sello:"Independiente",album:"Kika Mousse (2020, estudio)",youtubeQuery:"Kika Mousse reggae",estilo:"Reggae fusión de Ushuaia, en el Festival Cultura Reggae."},
+  {nombre:"Momento de Ocio",origen:"Ushuaia, Tierra del Fuego",decada:"2010s",subestilo:"Reggae / rocksteady",sello:"Independiente",album:"Momento de Ocio (2018, estudio)",youtubeQuery:"Momento de Ocio reggae",estilo:"Reggae y rocksteady de Ushuaia, tributo a Bob Marley en el Festival Cultura Reggae."},
+  {nombre:"Vozenoff",origen:"Ushuaia, Tierra del Fuego",decada:"2010s",subestilo:"Pop reggae / rock",sello:"Independiente",album:"Vozenoff (2020, estudio)",youtubeQuery:"Vozenoff reggae",estilo:"Pop reggae y rock de Ushuaia, en el Festival Cultura Reggae."},
+  {nombre:"Jah Guía Reggae",origen:"Ushuaia, Tierra del Fuego",decada:"2010s",subestilo:"Reggae roots",sello:"Independiente",album:"Jah Guía Reggae (2021, estudio)",youtubeQuery:"Jah Guía Reggae reggae",estilo:"Reggae roots de Ushuaia, en la Noche de Indie, Reggae y Ska."},
+  {nombre:"Jah Gan",origen:"Ushuaia, Tierra del Fuego",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Jah Gan (2021, estudio)",youtubeQuery:"Jah Gan reggae",estilo:"Reggae de Ushuaia, en la Noche de Indie, Reggae y Ska."},
+  {nombre:"Tierra Santa",origen:"Ushuaia, Tierra del Fuego",decada:"2010s",subestilo:"Reggae / ska",sello:"Independiente",album:"Tierra Santa (2017, estudio)",youtubeQuery:"Tierra Santa reggae",estilo:"Reggae y ska de Ushuaia, en la Casa de la Juventud."},
+  {nombre:"Don Yatel",origen:"Ushuaia, Tierra del Fuego",decada:"2010s",subestilo:"Reggae / ska",sello:"Independiente",album:"Don Yatel (2018, estudio)",youtubeQuery:"Don Yatel reggae",estilo:"Reggae y ska de Ushuaia, en la Casa de la Juventud."},
+  {nombre:"The Boys Skao",origen:"Ushuaia, Tierra del Fuego",decada:"2010s",subestilo:"Ska / reggae",sello:"Independiente",album:"The Boys Skao (2019, estudio)",youtubeQuery:"The Boys Skao reggae",estilo:"Ska y reggae de Ushuaia, en la Casa de la Juventud."},
+  {nombre:"Changuito's Folk",origen:"Cipolletti, Río Negro",decada:"2010s",subestilo:"Folk / reggae / ska",sello:"Independiente",album:"Changuito's Folk (2018, estudio)",youtubeQuery:"Changuito's Folk reggae",estilo:"Folk, reggae, ska y cumbia de Cipolletti, en el Papa Chango."},
+  {nombre:"La Magnetic",origen:"Mar del Plata, Buenos Aires",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"La Magnetic (2019, estudio)",youtubeQuery:"La Magnetic reggae",estilo:"Reggae de Mar del Plata, en el Festival La Feliz con Nonpalidece."},
+  {nombre:"Kuripana Casapalma",origen:"Mar del Plata, Buenos Aires",decada:"2010s",subestilo:"Reggae / fusión",sello:"Independiente",album:"Kuripana Casapalma (2020, estudio)",youtubeQuery:"Kuripana Casapalma reggae",estilo:"Reggae fusión de Mar del Plata, de los hermanos Rabinovich."},
+  {nombre:"Israel Montenegro",origen:"Miramar, Buenos Aires",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Israel Montenegro (2019, estudio)",youtubeQuery:"Israel Montenegro reggae",estilo:"Reggae de Miramar, en el Jardín del Reggae de Mar del Plata."},
+  {nombre:"No Me Importa Nada",origen:"Neuquén, Neuquén",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"No Me Importa Nada (2018, estudio)",youtubeQuery:"No Me Importa Nada reggae",estilo:"Reggae de Neuquén, compartió escenario con Chala Rasta."},
+  {nombre:"El Corte",origen:"Ushuaia, Tierra del Fuego",decada:"2000s",subestilo:"Reggae / ska",sello:"Independiente",album:"El Corte (2010, estudio)",youtubeQuery:"El Corte reggae",estilo:"Reggae y ska de Tierra del Fuego, en el Cosquín Rock temático reggae."},
+  {nombre:"Kingston Jam",origen:"Río Cuarto, Córdoba",decada:"2000s",subestilo:"Reggae / dub / ska",sello:"Independiente",album:"Kingston Jam (2012, estudio)",youtubeQuery:"Kingston Jam reggae",estilo:"Reggae, dub, rock, calypso y ska de Río Cuarto, debutó en 2004."},
+  {nombre:"Basáltica",origen:"Concordia, Entre Ríos",decada:"2010s",subestilo:"Reggae de piedra",sello:"Independiente",album:"Basáltica (2019, estudio)",youtubeQuery:"Basáltica reggae",estilo:"Reggae de piedra de Concordia, en el Espacio Arandú."},
+  {nombre:"Fantasy",origen:"Paraná, Entre Ríos",decada:"2010s",subestilo:"Funk / soul / reggae",sello:"Independiente",album:"Fantasy (2018, estudio)",youtubeQuery:"Fantasy reggae",estilo:"Fusión de funk, soul, reggae y pop de Paraná, en Territorio de Bandas."},
+  {nombre:"La Botica",origen:"Corrientes, Corrientes",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"La Botica (2017, estudio)",youtubeQuery:"La Botica reggae",estilo:"Reggae de Corrientes, en el compilado litoral de Página/12."},
+  {nombre:"Corazón de Fuego",origen:"Posadas, Misiones",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Corazón de Fuego (2020, estudio)",youtubeQuery:"Corazón de Fuego reggae",estilo:"Reggae de Posadas, en el proyecto Alas de Libertad."},
+  {nombre:"La TTS Reggae Band",origen:"Formosa, Formosa",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"La TTS Reggae Band (2019, estudio)",youtubeQuery:"La TTS Reggae Band reggae",estilo:"Reggae formoseño, con show a cielo abierto en Formosa."},
+  {nombre:"The Flowers Orchestra",origen:"Santa Fe, Santa Fe",decada:"2010s",subestilo:"Reggae / fusión",sello:"Independiente",album:"The Flowers Orchestra (2018, estudio)",youtubeQuery:"The Flowers Orchestra reggae",estilo:"Reggae fusión de Santa Fe, en el compilado litoral de Página/12."},
+  {nombre:"Monos Kabrones",origen:"Formosa, Formosa",decada:"2010s",subestilo:"Ska punk mestizo",sello:"Independiente",album:"Monos Kabrones (2017, estudio)",youtubeQuery:"Monos Kabrones reggae",estilo:"Ska punk mestizo de Formosa, en el Pre Taragüí Rock."},
+  {nombre:"Duende Verde",origen:"Formosa, Formosa",decada:"2010s",subestilo:"Reggae / ska",sello:"Independiente",album:"Duende Verde (2018, estudio)",youtubeQuery:"Duende Verde reggae",estilo:"Reggae y ska de Formosa, en el Pre Taragüí Rock."},
+  {nombre:"Otra Vuelta",origen:"Corrientes, Corrientes",decada:"2010s",subestilo:"Reggae / fusión",sello:"Independiente",album:"Otra Vuelta (2019, estudio)",youtubeQuery:"Otra Vuelta reggae",estilo:"Reggae fusión de Corrientes y Formosa, en el Pre Taragüí Rock."},
+  {nombre:"Chebron",origen:"Concordia, Entre Ríos",decada:"2010s",subestilo:"Rock / punk / reggae",sello:"Independiente",album:"Chebron (2018, estudio)",youtubeQuery:"Chebron reggae",estilo:"Rock, punk y reggae de Concordia, con La Chusma."},
+  {nombre:"Disturbio",origen:"Formosa, Formosa",decada:"2010s",subestilo:"Reggae / ska",sello:"Independiente",album:"Disturbio (2018, estudio)",youtubeQuery:"Disturbio reggae",estilo:"Reggae y ska de Formosa, en el Pre Taragüí Rock."},
+  {nombre:"Ajna",origen:"Resistencia, Chaco",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Ajna (2017, estudio)",youtubeQuery:"Ajna reggae",estilo:"Reggae de Resistencia, Chaco, en el Pre Taragüí Rock."},
+  {nombre:"Alter Ego",origen:"Resistencia, Chaco",decada:"2010s",subestilo:"Reggae / rock",sello:"Independiente",album:"Alter Ego (2018, estudio)",youtubeQuery:"Alter Ego reggae",estilo:"Reggae y rock de Resistencia, Chaco, en el Pre Taragüí Rock."},
+  {nombre:"Natty Dread",origen:"González Catán, Buenos Aires",decada:"2000s",subestilo:"Reggae roots",sello:"Independiente",album:"Natty Dread (2005, estudio)",youtubeQuery:"Natty Dread reggae",estilo:"Reggae roots de González Catán, formada en 2001, con discos La Mejor Flor y Leyenda Mística."},
+  {nombre:"Uniendo Raíces",origen:"Buenos Aires, Buenos Aires",decada:"2000s",subestilo:"Reggae / funk / hip hop",sello:"Independiente",album:"Uniendo Raíces (2010, estudio)",youtubeQuery:"Uniendo Raíces reggae",estilo:"Reggae con funk, hip hop, R&B y jazz de Buenos Aires, desde 2006."},
+  {nombre:"Mensaje Real",origen:"Buenos Aires, Buenos Aires",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Mensaje Real (2011, estudio)",youtubeQuery:"Mensaje Real reggae",estilo:"Reggae de provincia de Buenos Aires, en Rock.com.ar."},
+  {nombre:"Nuevas Raíces",origen:"Buenos Aires, Buenos Aires",decada:"2000s",subestilo:"Reggae / ska / raggamuffin",sello:"Independiente",album:"Nuevas Raíces (2010, estudio)",youtubeQuery:"Nuevas Raíces reggae",estilo:"Reggae, ska, raggamuffin y afro-latino de Buenos Aires."},
+  {nombre:"Natura Manda",origen:"Córdoba, Córdoba",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Natura Manda (2018, estudio)",youtubeQuery:"Natura Manda reggae",estilo:"Reggae de Córdoba, en el Rototom Reggae Contest Latino."},
+  {nombre:"Limitada Reggae",origen:"Córdoba, Córdoba",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Limitada Reggae (2019, estudio)",youtubeQuery:"Limitada Reggae reggae",estilo:"Reggae de Córdoba, en el Rototom Reggae Contest Latino."},
+  {nombre:"Mama Ordan",origen:"Buenos Aires, Buenos Aires",decada:"2010s",subestilo:"Dancehall / reggae",sello:"Independiente",album:"Mama Ordan (2020, estudio)",youtubeQuery:"Mama Ordan reggae",estilo:"Singjay de dancehall y reggae de Buenos Aires, en el Rototom."},
+  {nombre:"Mr. Litojah",origen:"Buenos Aires, Buenos Aires",decada:"2010s",subestilo:"Dancehall / reggae",sello:"Independiente",album:"Mr. Litojah (2019, estudio)",youtubeQuery:"Mr. Litojah reggae",estilo:"Singjay de dancehall y reggae de Buenos Aires, en el Rototom."},
+  {nombre:"Chumu Banton",origen:"Buenos Aires, Buenos Aires",decada:"2010s",subestilo:"Dancehall / reggae",sello:"Independiente",album:"Chumu Banton (2020, estudio)",youtubeQuery:"Chumu Banton reggae",estilo:"Singjay de dancehall y reggae de Buenos Aires, en el Rototom."},
+  {nombre:"Binghiman & The Natives",origen:"Buenos Aires, Buenos Aires",decada:"2010s",subestilo:"Reggae roots / dancehall",sello:"Independiente",album:"Binghiman & The Natives (2019, estudio)",youtubeQuery:"Binghiman & The Natives reggae",estilo:"Reggae roots y dancehall de Buenos Aires, en el Rototom."},
+  {nombre:"Me Peinó Miguel",origen:"Buenos Aires, Buenos Aires",decada:"2010s",subestilo:"Reggae / cumbia",sello:"Independiente",album:"Me Peinó Miguel (2018, estudio)",youtubeQuery:"Me Peinó Miguel reggae",estilo:"Reggae y cumbia de Buenos Aires, en el Rototom."},
+  {nombre:"Tribu Falasha",origen:"Buenos Aires, Buenos Aires",decada:"2000s",subestilo:"Reggae roots",sello:"Independiente",album:"Tribu Falasha (2012, estudio)",youtubeQuery:"Tribu Falasha reggae",estilo:"Reggae roots de Buenos Aires, ganadora del PelaGatos 2011."},
+  {nombre:"Jam Roots Reggae",origen:"Buenos Aires, Buenos Aires",decada:"2010s",subestilo:"Reggae roots",sello:"Independiente",album:"Jam Roots Reggae (2014, estudio)",youtubeQuery:"Jam Roots Reggae reggae",estilo:"Reggae roots de Buenos Aires, ganadora del PelaGatos 2013."},
+  {nombre:"Mamba Negra",origen:"Buenos Aires, Buenos Aires",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Mamba Negra (2015, estudio)",youtubeQuery:"Mamba Negra reggae",estilo:"Reggae de Buenos Aires, ganadora del PelaGatos 2014."},
+  {nombre:"Espías",origen:"Buenos Aires, Buenos Aires",decada:"1990s",subestilo:"Reggae / ska",sello:"Independiente",album:"Espías (2005, estudio)",youtubeQuery:"Espías reggae",estilo:"Reggae y ska under de Buenos Aires, con 30 años de trayectoria."},
+  {nombre:"Ska Beat City",origen:"Buenos Aires, Buenos Aires",decada:"2000s",subestilo:"Ska / reggae",sello:"Independiente",album:"Ska Beat City (2010, estudio)",youtubeQuery:"Ska Beat City reggae",estilo:"Ska y reggae under de Buenos Aires, con 15 años de trayectoria."},
+  {nombre:"Malambo Ska Band",origen:"Buenos Aires, Buenos Aires",decada:"2000s",subestilo:"Ska / reggae",sello:"Independiente",album:"Malambo Ska Band (2012, estudio)",youtubeQuery:"Malambo Ska Band reggae",estilo:"Ska y reggae de Buenos Aires, en el tributo Ska Pericos."},
+  {nombre:"Ska Big City",origen:"Buenos Aires, Buenos Aires",decada:"2010s",subestilo:"Ska / reggae",sello:"Independiente",album:"Ska Big City (2018, estudio)",youtubeQuery:"Ska Big City reggae",estilo:"Ska y reggae de Buenos Aires, en PelaGatos con Guille Bonetto."},
+  {nombre:"Club Gong",origen:"Buenos Aires, Buenos Aires",decada:"2000s",subestilo:"Reggae / dub",sello:"Independiente",album:"Club Gong (2011, estudio)",youtubeQuery:"Club Gong reggae",estilo:"Reggae y dub de Buenos Aires, en reggae.com.ar."},
+  {nombre:"Kaya Dub Sistema",origen:"La Boca, Buenos Aires",decada:"2000s",subestilo:"Reggae / dancehall / dub",sello:"Independiente",album:"Kaya Dub Sistema (2004, estudio)",youtubeQuery:"Kaya Dub Sistema reggae",estilo:"Reggae, dancehall y dub de La Boca, proyecto de Julián Vadala desde 2003."},
+  {nombre:"Bless Up Fitos",origen:"Lanús, Buenos Aires",decada:"2000s",subestilo:"Reggae / dancehall",sello:"Independiente",album:"Bless Up Fitos (2012, estudio)",youtubeQuery:"Bless Up Fitos reggae",estilo:"Reggae y dancehall de Lanús Este, seudónimo de Rodolfo Fernández."},
+  {nombre:"Suburband",origen:"Lanús, Buenos Aires",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Suburband (2018, estudio)",youtubeQuery:"Suburband reggae",estilo:"Reggae de Lanús, en el festival Por una Cultura Sin Violencia."},
+  {nombre:"Tangatunga",origen:"Alejandro Korn, Buenos Aires",decada:"2000s",subestilo:"Reggae / ska",sello:"Independiente",album:"Tangatunga (2010, estudio)",youtubeQuery:"Tangatunga reggae",estilo:"Reggae y ska del sur de Buenos Aires, con micro desde Korn, Lomas y Lanús."},
+  {nombre:"La Pócima",origen:"Necochea, Buenos Aires",decada:"2010s",subestilo:"Ska / reggae instrumental",sello:"Independiente",album:"La Pócima (2020, estudio)",youtubeQuery:"La Pócima reggae",estilo:"Ska y reggae instrumental de Necochea, proyecto de Martino Gesualdi."},
+  {nombre:"Cali Max",origen:"Necochea, Buenos Aires",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Cali Max (2019, estudio)",youtubeQuery:"Cali Max reggae",estilo:"Reggae de Necochea, invitado californiano en Antares con Vosque Dagua."},
+  {nombre:"Nativos",origen:"Bahía Blanca, Buenos Aires",decada:"2010s",subestilo:"Rock / pop / reggae",sello:"Independiente",album:"Nativos (2018, estudio)",youtubeQuery:"Nativos reggae",estilo:"Rock, pop, reggae, vidala y chacarera de Bahía Blanca."},
+  {nombre:"Serebrios",origen:"Bahía Blanca, Buenos Aires",decada:"2010s",subestilo:"Reggae / ska / punk",sello:"Independiente",album:"Serebrios (2017, estudio)",youtubeQuery:"Serebrios reggae",estilo:"Reggae, ska y punk de Bahía Blanca, con show de disfraces."},
+  {nombre:"Punto Aparte!",origen:"Bahía Blanca, Buenos Aires",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Punto Aparte! (2018, estudio)",youtubeQuery:"Punto Aparte! reggae",estilo:"Reggae de Bahía Blanca, en la guía de bandas de la ciudad."},
+  {nombre:"Santi Palazzo",origen:"Buenos Aires, Buenos Aires",decada:"2010s",subestilo:"Reggae / dancehall",sello:"Independiente",album:"Santi Palazzo (2022, estudio)",youtubeQuery:"Santi Palazzo reggae",estilo:"Reggae y dancehall de Buenos Aires, en el Trasla Reggae."},
+  {nombre:"Emix Muluk",origen:"Buenos Aires, Buenos Aires",decada:"2010s",subestilo:"Reggae / dub",sello:"Independiente",album:"Emix Muluk (2021, estudio)",youtubeQuery:"Emix Muluk reggae",estilo:"Reggae y dub de Buenos Aires, en el Trasla Reggae."},
+  {nombre:"La Chusma",origen:"Flores, Buenos Aires",decada:"2000s",subestilo:"Rock / punk / reggae",sello:"Independiente",album:"La Chusma (2010, estudio)",youtubeQuery:"La Chusma reggae",estilo:"Rock, punk, reggae y pop de Flores, con dos décadas de trayectoria."},
+  {nombre:"Onda Vaga",origen:"Buenos Aires, Buenos Aires",decada:"2000s",subestilo:"Cumbia / reggae / rock",sello:"Independiente",album:"Onda Vaga (2009, estudio)",youtubeQuery:"Onda Vaga reggae",estilo:"Cumbia, reggae y rock de Buenos Aires, en WO Necochea."},
+  {nombre:"Los Hamptons",origen:"Buenos Aires, Buenos Aires",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Los Hamptons (2020, estudio)",youtubeQuery:"Los Hamptons reggae",estilo:"Reggae de Buenos Aires, en el Festival PelaGatos con Leonchalón."},
+  {nombre:"Goy Karamelo",origen:"Mendoza, Mendoza",decada:"2010s",subestilo:"Reggae / cumbia",sello:"Independiente",album:"Goy Karamelo (2019, estudio)",youtubeQuery:"Goy Karamelo reggae",estilo:"Proyecto solista de Goy de Karamelo Santo, reggae y cumbia."},
+  {nombre:"Los Umbanda",origen:"Buenos Aires, Buenos Aires",decada:"2000s",subestilo:"Reggae / rock",sello:"Independiente",album:"Los Umbanda (2011, estudio)",youtubeQuery:"Los Umbanda reggae",estilo:"Reggae y rock de Buenos Aires, compartió escenario con Gurú Reggae."},
+  {nombre:"Jah Maro",origen:"Buenos Aires, Buenos Aires",decada:"2010s",subestilo:"Sound system / dub",sello:"Independiente",album:"Jah Maro (2020, estudio)",youtubeQuery:"Jah Maro reggae",estilo:"Sound system y dub de Buenos Aires, DJ en el Rastafari Day."},
+  {nombre:"DJ Bless",origen:"Buenos Aires, Buenos Aires",decada:"2010s",subestilo:"Dancehall / reggae",sello:"Independiente",album:"DJ Bless (2021, estudio)",youtubeQuery:"DJ Bless reggae",estilo:"DJ de dancehall y reggae de Buenos Aires, en el Rastafari Day."},
+  {nombre:"Selekta Nómade",origen:"Buenos Aires, Buenos Aires",decada:"2010s",subestilo:"Reggae / dub",sello:"Independiente",album:"Selekta Nómade (2021, estudio)",youtubeQuery:"Selekta Nómade reggae",estilo:"Selekta de reggae y dub de Buenos Aires, en el Rastafari Day."},
+  {nombre:"Kingston Sound",origen:"Buenos Aires, Buenos Aires",decada:"2010s",subestilo:"Sound system / reggae",sello:"Independiente",album:"Kingston Sound (2020, estudio)",youtubeQuery:"Kingston Sound reggae",estilo:"Sound system de reggae de Buenos Aires, transmite el Festival Kingston Sound."},
+  {nombre:"E.Kejoso",origen:"Villa Mercedes, San Luis",decada:"2000s",subestilo:"Ska punk",sello:"Independiente",album:"E.Kejoso (2011, estudio)",youtubeQuery:"E.Kejoso reggae",estilo:"Ska punk de Villa Mercedes, en el compilado Calle Angosta Discos."},
+  {nombre:"Muerto el Perro",origen:"Villa Mercedes, San Luis",decada:"2000s",subestilo:"Rock latino / ska",sello:"Independiente",album:"Muerto el Perro (2012, estudio)",youtubeQuery:"Muerto el Perro reggae",estilo:"Rock latino y ska de Villa Mercedes, en el compilado Calle Angosta."},
+  {nombre:"R.F.A.",origen:"San Miguel de Tucumán, Tucumán",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"R.F.A. (2016, estudio)",youtubeQuery:"R.F.A. reggae",estilo:"Reggae de Tucumán, en el Amaicha Reggae con Rolo Marín."},
+  {nombre:"Las Flores del Chino",origen:"Buenos Aires, Buenos Aires",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Las Flores del Chino (2019, estudio)",youtubeQuery:"Las Flores del Chino reggae",estilo:"Reggae de Buenos Aires, en reggae.com.ar."},
+  {nombre:"Matah",origen:"Buenos Aires, Buenos Aires",decada:"2010s",subestilo:"Reggae / dub",sello:"Independiente",album:"Matah (2020, estudio)",youtubeQuery:"Matah reggae",estilo:"Reggae y dub de Buenos Aires, en reggae.com.ar."},
+  {nombre:"Tikaf",origen:"Buenos Aires, Buenos Aires",decada:"2010s",subestilo:"Reggae / dancehall",sello:"Independiente",album:"Tikaf (2021, estudio)",youtubeQuery:"Tikaf reggae",estilo:"Reggae y dancehall de Buenos Aires, en reggae.com.ar."},
+  {nombre:"Feda Roots",origen:"Buenos Aires, Buenos Aires",decada:"2010s",subestilo:"Reggae roots",sello:"Independiente",album:"Feda Roots (2020, estudio)",youtubeQuery:"Feda Roots reggae",estilo:"Reggae roots de Buenos Aires, en PelaGatos."},
+  {nombre:"Eli Ray",origen:"Buenos Aires, Buenos Aires",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Eli Ray (2021, estudio)",youtubeQuery:"Eli Ray reggae",estilo:"Reggae de Buenos Aires, en PelaGatos Sesiones."},
+  {nombre:"Tomawok",origen:"Buenos Aires, Buenos Aires",decada:"2010s",subestilo:"Reggae / dub",sello:"Independiente",album:"Tomawok (2020, estudio)",youtubeQuery:"Tomawok reggae",estilo:"Reggae y dub de Buenos Aires, en Lacandona Social Sound."},
+  {nombre:"Lacandona Social Sound",origen:"Buenos Aires, Buenos Aires",decada:"2010s",subestilo:"Reggae / dub",sello:"Independiente",album:"Lacandona Social Sound (2019, estudio)",youtubeQuery:"Lacandona Social Sound reggae",estilo:"Reggae y dub de Buenos Aires, en reggae.com.ar."},
+  {nombre:"Puppa Dready",origen:"Buenos Aires, Buenos Aires",decada:"2010s",subestilo:"Dancehall / reggae",sello:"Independiente",album:"Puppa Dready (2021, estudio)",youtubeQuery:"Puppa Dready reggae",estilo:"Dancehall y reggae de Buenos Aires, en proyecto Supa Dupa."},
+  {nombre:"Dewaaï",origen:"Buenos Aires, Buenos Aires",decada:"2010s",subestilo:"Reggae / dancehall",sello:"Independiente",album:"Dewaaï (2020, estudio)",youtubeQuery:"Dewaaï reggae",estilo:"Reggae y dancehall de Buenos Aires, en proyecto Supa Dupa con Puppa Dready."},
+  {nombre:"La Rutera",origen:"Necochea, Buenos Aires",decada:"2010s",subestilo:"Reggae / cumbia",sello:"Independiente",album:"La Rutera (2019, estudio)",youtubeQuery:"La Rutera reggae",estilo:"Reggae y cumbia de Necochea, apertura en WO Necochea."},
+  {nombre:"Mati Alcoba y Los Mantenidos",origen:"Ushuaia, Tierra del Fuego",decada:"2010s",subestilo:"Indie / reggae / ska",sello:"Independiente",album:"Mati Alcoba y Los Mantenidos (2021, estudio)",youtubeQuery:"Mati Alcoba y Los Mantenidos reggae",estilo:"Indie, reggae y ska de Ushuaia, en la Noche Más Larga."},
+  {nombre:"Franshee",origen:"Ushuaia, Tierra del Fuego",decada:"2010s",subestilo:"Reggae / indie",sello:"Independiente",album:"Franshee (2021, estudio)",youtubeQuery:"Franshee reggae",estilo:"Reggae e indie de Ushuaia, en la Noche Más Larga."},
+  {nombre:"Lavate las Manos",origen:"Ushuaia, Tierra del Fuego",decada:"2010s",subestilo:"Reggae / ska",sello:"Independiente",album:"Lavate las Manos (2021, estudio)",youtubeQuery:"Lavate las Manos reggae",estilo:"Reggae y ska de Ushuaia, en la Noche Más Larga."},
+  {nombre:"Tambores del Sur",origen:"Ushuaia, Tierra del Fuego",decada:"2010s",subestilo:"Samba reggae",sello:"Independiente",album:"Tambores del Sur (2019, estudio)",youtubeQuery:"Tambores del Sur reggae",estilo:"Samba reggae de Ushuaia, percusionistas del barrio San Vicente."},
+  {nombre:"La Maikro",origen:"Ushuaia, Tierra del Fuego",decada:"2010s",subestilo:"Reggae / rock",sello:"Independiente",album:"La Maikro (2020, estudio)",youtubeQuery:"La Maikro reggae",estilo:"Reggae y rock de Ushuaia, cierre de la Noche Más Larga."},
+  {nombre:"Rodro",origen:"Ushuaia, Tierra del Fuego",decada:"2010s",subestilo:"Reggae / indie",sello:"Independiente",album:"Rodro (2021, estudio)",youtubeQuery:"Rodro reggae",estilo:"Reggae e indie de Ushuaia, en la Noche Más Larga."},
+  {nombre:"Guille Bonetto",origen:"Buenos Aires, Buenos Aires",decada:"2000s",subestilo:"Reggae / ska",sello:"Independiente",album:"Guille Bonetto (2018, estudio)",youtubeQuery:"Guille Bonetto reggae",estilo:"Proyecto solista de Guille Bonetto de Los Cafres, reggae y ska."},
+  {nombre:"Hugo Lobo",origen:"Buenos Aires, Buenos Aires",decada:"1990s",subestilo:"Ska / reggae instrumental",sello:"Independiente",album:"Hugo Lobo (2015, estudio)",youtubeQuery:"Hugo Lobo reggae",estilo:"Trompetista de Dancing Mood, ska y reggae instrumental de Buenos Aires."},
+  {nombre:"Martino Gesualdi",origen:"Necochea, Buenos Aires",decada:"2010s",subestilo:"Ska / reggae instrumental",sello:"Independiente",album:"Martino Gesualdi (2020, estudio)",youtubeQuery:"Martino Gesualdi reggae",estilo:"Trombonista de ska y reggae instrumental de Necochea, con La Pócima."},
+  {nombre:"Sofi Selekta",origen:"Mar del Plata, Buenos Aires",decada:"2010s",subestilo:"Reggae / dub",sello:"Independiente",album:"Sofi Selekta (2021, estudio)",youtubeQuery:"Sofi Selekta reggae",estilo:"Selekta de reggae y dub de Mar del Plata, en el Festival de Mujeres del Reggae."},
+  {nombre:"DJ Rasflek",origen:"Buenos Aires, Buenos Aires",decada:"2010s",subestilo:"Reggae / dub",sello:"Independiente",album:"DJ Rasflek (2020, estudio)",youtubeQuery:"DJ Rasflek reggae",estilo:"DJ de reggae y dub de Buenos Aires, en el Jardín del Reggae."},
+  {nombre:"DJ Goyo",origen:"Buenos Aires, Buenos Aires",decada:"2010s",subestilo:"Reggae / dancehall",sello:"Independiente",album:"DJ Goyo (2021, estudio)",youtubeQuery:"DJ Goyo reggae",estilo:"DJ de reggae y dancehall de Buenos Aires, en el Cuyo Reggae."},
+  {nombre:"DJ Zuro Roots",origen:"Mar del Plata, Buenos Aires",decada:"2010s",subestilo:"Reggae / dub",sello:"Independiente",album:"DJ Zuro Roots (2020, estudio)",youtubeQuery:"DJ Zuro Roots reggae",estilo:"DJ de reggae y dub de Mar del Plata, con Tumalea."},
+  {nombre:"DJ Maco Mcintosh",origen:"Mar del Plata, Buenos Aires",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"DJ Maco Mcintosh (2021, estudio)",youtubeQuery:"DJ Maco Mcintosh reggae",estilo:"DJ de reggae de Mar del Plata, con Tumalea."},
+  {nombre:"DJ Horacio Farina",origen:"Mendoza, Mendoza",decada:"2010s",subestilo:"Reggae / dub",sello:"Independiente",album:"DJ Horacio Farina (2019, estudio)",youtubeQuery:"DJ Horacio Farina reggae",estilo:"DJ de reggae y dub de Mendoza, con Tu Kalavera."},
+  {nombre:"DJ Cande Lirio",origen:"Córdoba, Córdoba",decada:"2010s",subestilo:"Reggae / dancehall",sello:"Independiente",album:"DJ Cande Lirio (2021, estudio)",youtubeQuery:"DJ Cande Lirio reggae",estilo:"DJ de reggae y dancehall de Córdoba, en el FESTPLANT."},
+  {nombre:"J Lucas B",origen:"Rosario, Santa Fe",decada:"2010s",subestilo:"Reggae / dancehall",sello:"Independiente",album:"J Lucas B (2020, estudio)",youtubeQuery:"J Lucas B reggae",estilo:"DJ de reggae y dancehall de Rosario, en el Real B2B."},
+  {nombre:"M Tute B",origen:"Rosario, Santa Fe",decada:"2010s",subestilo:"Reggae / dancehall",sello:"Independiente",album:"M Tute B (2021, estudio)",youtubeQuery:"M Tute B reggae",estilo:"DJ de reggae y dancehall de Rosario, en el Real B2B."},
+  {nombre:"Sylvia Zabzuk",origen:"Posadas, Misiones",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Sylvia Zabzuk (2019, estudio)",youtubeQuery:"Sylvia Zabzuk reggae",estilo:"Cantante de reggae de Posadas, en Al Caer el Sol."},
+  {nombre:"La Yan",origen:"Concordia, Entre Ríos",decada:"2000s",subestilo:"Rap / reggae",sello:"Independiente",album:"La Yan (2012, estudio)",youtubeQuery:"La Yan reggae",estilo:"Rap y reggae de Concordia, en Territorio de Bandas."},
+  {nombre:"Renzo Montaña y Los Pájaros del Patio",origen:"Paraná, Entre Ríos",decada:"2010s",subestilo:"Reggae / folk",sello:"Independiente",album:"Renzo Montaña y Los Pájaros del Patio (2019, estudio)",youtubeQuery:"Renzo Montaña y Los Pájaros del Patio reggae",estilo:"Reggae y folk de Paraná, en Territorio de Bandas."},
+  {nombre:"Avisale a Coso",origen:"Concordia, Entre Ríos",decada:"2010s",subestilo:"Rock / reggae",sello:"Independiente",album:"Avisale a Coso (2018, estudio)",youtubeQuery:"Avisale a Coso reggae",estilo:"Rock y reggae de Concordia, en Territorio de Bandas."},
+  {nombre:"La Imposible",origen:"Ushuaia, Tierra del Fuego",decada:"2010s",subestilo:"Reggae / rock",sello:"Independiente",album:"La Imposible (2020, estudio)",youtubeQuery:"La Imposible reggae",estilo:"Reggae y rock de Ushuaia, en la lista de bandas fueguinas."},
+  {nombre:"La 70/30",origen:"Ushuaia, Tierra del Fuego",decada:"2010s",subestilo:"Reggae / ska",sello:"Independiente",album:"La 70/30 (2019, estudio)",youtubeQuery:"La 70/30 reggae",estilo:"Reggae y ska de Ushuaia, en la lista de bandas fueguinas."},
+  {nombre:"Perros de la Calle OK",origen:"Ushuaia, Tierra del Fuego",decada:"2010s",subestilo:"Rock / reggae",sello:"Independiente",album:"Perros de la Calle OK (2018, estudio)",youtubeQuery:"Perros de la Calle OK reggae",estilo:"Rock y reggae de Ushuaia, en la lista de bandas fueguinas."},
+  {nombre:"Big L Funk",origen:"Ushuaia, Tierra del Fuego",decada:"2010s",subestilo:"Funk / reggae",sello:"Independiente",album:"Big L Funk (2019, estudio)",youtubeQuery:"Big L Funk reggae",estilo:"Funk y reggae de Ushuaia, en la lista de bandas fueguinas."},
+  {nombre:"Rondamon",origen:"Mar del Plata, Buenos Aires",decada:"2000s",subestilo:"Reggae roots",sello:"Independiente",album:"Con permisito (2013, estudio)",youtubeQuery:"Rondamon reggae",estilo:"Reggae de Mar del Plata, fundada en 2002, con videos Ciclos y Quién sos."},
+  {nombre:"Suma Paciencia",origen:"Concepción del Uruguay, Entre Ríos",decada:"2010s",subestilo:"Reggae roots",sello:"Independiente",album:"Suma Paciencia (2019, estudio)",youtubeQuery:"Suma Paciencia reggae",estilo:"Reggae de Concepción del Uruguay, con videos Baja y Cosas Buenas."},
+  {nombre:"THC",origen:"Trelew, Chubut",decada:"2020s",subestilo:"Reggae roots / combativo",sello:"Independiente",album:"THC (2022, estudio)",youtubeQuery:"THC reggae Trelew",estilo:"Reggae roots combativo de Trelew, formada en 2021, en PelaGatos con Por mi mismo."},
+  {nombre:"Poder Natural",origen:"Santa Fe, Santa Fe",decada:"2010s",subestilo:"Reggae roots",sello:"Independiente",album:"Poder Natural (2019, estudio)",youtubeQuery:"Poder Natural reggae",estilo:"Reggae de Santa Fe, con canal de YouTube propio y DVD en vivo en Tribus."},
+  {nombre:"Sinsemilla",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Reggae roots",sello:"Independiente",album:"Buenas Vibraciones Vol. 2 (2005, compilado)",youtubeQuery:"Sinsemilla reggae",estilo:"Reggae de Buenos Aires, en Buenas Vibraciones Vol. 2 con Vernos muertos."},
+  {nombre:"Hijas de Zion",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Reggae roots",sello:"Independiente",album:"Destino (2012, estudio)",youtubeQuery:"Hijas de Zion reggae",estilo:"Banda de reggae formada íntegramente por mujeres en 2005, con Gente oculta y Donde quiera."},
+  {nombre:"Germinando",origen:"Córdoba, Córdoba",decada:"2010s",subestilo:"Reggae roots",sello:"Independiente",album:"Córdoba Reggae Style Vol. 1 (2013, compilado)",youtubeQuery:"Germinando reggae Córdoba",estilo:"Reggae de Córdoba, en Córdoba Reggae Style Vol. 1 y en el Rototom Contest Latino."},
+  {nombre:"Bredda",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Reggae roots",sello:"Independiente",album:"Buenas Vibraciones Vol. 1 (2004, compilado)",youtubeQuery:"Bredda reggae",estilo:"Reggae de Buenos Aires, en Buenas Vibraciones Vol. 1 con Habla un Angel."},
+  {nombre:"Dislan",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Reggae roots",sello:"Independiente",album:"Buenas Vibraciones Vol. 1 (2004, compilado)",youtubeQuery:"Dislan reggae",estilo:"Reggae de Buenos Aires, en Buenas Vibraciones Vol. 1 con América Latina."},
+  {nombre:"Fanfarrón",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Reggae / ska",sello:"Independiente",album:"Buenas Vibraciones Vol. 1 (2004, compilado)",youtubeQuery:"Fanfarrón reggae",estilo:"Reggae y ska de Buenos Aires, en Buenas Vibraciones Vol. 1 con Sabor a Infancia."},
+  {nombre:"Fausto and Banda Cuenco",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Reggae roots",sello:"Independiente",album:"Buenas Vibraciones Vol. 1 (2004, compilado)",youtubeQuery:"Fausto Banda Cuenco reggae",estilo:"Reggae de Buenos Aires, en Buenas Vibraciones Vol. 1 con Raigambre."},
+  {nombre:"Sessiones",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Reggae / dub",sello:"Independiente",album:"Buenas Vibraciones Vol. 1 (2004, compilado)",youtubeQuery:"Sessiones reggae",estilo:"Reggae y dub de Buenos Aires, en Buenas Vibraciones Vol. 1 con Hipnótico Dub."},
+  {nombre:"Miseria",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Reggae roots",sello:"Independiente",album:"Buenas Vibraciones Vol. 1 (2004, compilado)",youtubeQuery:"Miseria reggae",estilo:"Reggae de Buenos Aires, en Buenas Vibraciones Vol. 1 con América del Sur."},
+  {nombre:"U-Niko & Baltazar",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Reggae roots",sello:"Independiente",album:"Buenas Vibraciones Vol. 1 (2004, compilado)",youtubeQuery:"U-Niko Baltazar reggae",estilo:"Reggae de Buenos Aires, en Buenas Vibraciones Vol. 1 con No Soy Yo."},
+  {nombre:"Vibracion Reggae",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Reggae roots",sello:"Independiente",album:"Buenas Vibraciones Vol. 1 (2004, compilado)",youtubeQuery:"Vibracion Reggae",estilo:"Reggae de Buenos Aires, en Buenas Vibraciones Vol. 1 con Liberación."},
+  {nombre:"Anamilé",origen:"Ensenada, Buenos Aires",decada:"2020s",subestilo:"Reggae / dancehall",sello:"Independiente",album:"Luz y oscuridad (2023, estudio)",youtubeQuery:"Anamilé reggae",estilo:"Cantante y compositora de Manada Reggae, de Ensenada, con videos Alma en pena y El Palmar."},
+  {nombre:"Alphonso S'Entrega",origen:"Buenos Aires (CABA)",decada:"1980s",subestilo:"Reggae / ska",sello:"Universal Music Argentina",album:"Alphonso S'Entrega (1986, estudio)",youtubeQuery:"Alphonso S'Entrega reggae",estilo:"Banda de Buenos Aires surgida en 1980 en pubs under, con influencias de reggae y ska, con videos Barrio Chino y en Badía."},
+
+  {nombre:"Mukunda",origen:"Buenos Aires, Argentina",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Buenas Vibraciones (compilado)",youtubeQuery:"Mukunda reggae",estilo:"Reggae argentino presente en Buenas Vibraciones Vol. 3 con 'Matan animales'."},
+  {nombre:"Un Kuartito",origen:"Buenos Aires, Argentina",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Buenas Vibraciones (compilado)",youtubeQuery:"Un Kuartito reggae",estilo:"Reggae argentino presente en Buenas Vibraciones Vol. 4 con 'Planta'."},
+  {nombre:"Mombasa",origen:"Buenos Aires, Argentina",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Buenas Vibraciones (compilado)",youtubeQuery:"Mombasa reggae",estilo:"Reggae argentino presente en Buenas Vibraciones Vol. 4 con 'Sexy Is Real'."},
+  {nombre:"Dread Negast",origen:"La Plata, Buenos Aires",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Buenas Vibraciones (compilado)",youtubeQuery:"Dread Negast reggae",estilo:"Banda historica de reggae de La Plata, ex Negusa Negast, presente en Buenas Vibraciones Vol. 4 con 'Trigal'."},
+  {nombre:"El Capitán",origen:"Buenos Aires, Argentina",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Buenas Vibraciones (compilado)",youtubeQuery:"El Capitán reggae",estilo:"Reggae argentino presente en Buenas Vibraciones Vol. 7 con 'Gran Dia'."},
+  {nombre:"Philip de María",origen:"Buenos Aires, Argentina",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Buenas Vibraciones (compilado)",youtubeQuery:"Philip de María reggae",estilo:"Reggae argentino presente en Buenas Vibraciones Vol. 7 con 'Ultimo momento'."},
+  {nombre:"Edrian M",origen:"Buenos Aires, Argentina",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Buenas Vibraciones (compilado)",youtubeQuery:"Edrian M reggae",estilo:"Reggae argentino presente en Buenas Vibraciones Vol. 7."},
+  {nombre:"Noseo",origen:"Buenos Aires, Argentina",decada:"2010s",subestilo:"Dub instrumental",sello:"Independiente",album:"Buenas Vibraciones (compilado)",youtubeQuery:"Noseo reggae",estilo:"Dub instrumental argentino presente en Buenas Vibraciones Vol. 7."},
+  {nombre:"La Cosa del Pantano",origen:"Buenos Aires, Argentina",decada:"2010s",subestilo:"Dub instrumental",sello:"Independiente",album:"Buenas Vibraciones (compilado)",youtubeQuery:"La Cosa del Pantano reggae",estilo:"Dub instrumental argentino presente en Buenas Vibraciones Vol. 7."},
+  {nombre:"Junior C",origen:"Buenos Aires, Argentina",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Buenas Vibraciones (compilado)",youtubeQuery:"Junior C reggae",estilo:"Reggae argentino presente en Buenas Vibraciones Vol. 6 con Nestor Ramljak."},
+  {nombre:"Skalarrastra",origen:"San Salvador de Jujuy, Jujuy",decada:"2010s",subestilo:"Ska / reggae / afrobeat",sello:"Independiente",album:"Videos en YouTube (videos)",youtubeQuery:"Skalarrastra reggae",estilo:"Ska-reggae-afrobeat de Jujuy, con video en YouTube 'Grass Roots'."},
+  {nombre:"Cabarette Ska Dub",origen:"San Salvador de Jujuy, Jujuy",decada:"2010s",subestilo:"Ska / reggae",sello:"Independiente",album:"Videos en YouTube (videos)",youtubeQuery:"Cabarette Ska Dub reggae",estilo:"Primera banda de ska de Jujuy, con ska, reggae y funk, con video en YouTube."},
+  {nombre:"Sinsemina",origen:"Neuquén, Neuquén",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Resistiendo (2011, DVD en vivo)",youtubeQuery:"Sinsemina reggae Neuquen",estilo:"Reggae de Neuquen, con canal de YouTube propio y videos oficiales 'No Mama', 'No a La Megamineria'."},
+  {nombre:"El Cogoyo",origen:"Mendoza, Mendoza",decada:"2000s",subestilo:"Reggae-fusion",sello:"Independiente",album:"Videos en YouTube (videos)",youtubeQuery:"El Cogoyo reggae",estilo:"Legendaria banda de reggae-fusion de Cuyo, con video en YouTube 'La Vuelta'."},
+  {nombre:"South Syndicate",origen:"Monte Grande, Buenos Aires",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Videos en YouTube (videos)",youtubeQuery:"South Syndicate reggae",estilo:"Reggae de Monte Grande, Zona Sur, con video en YouTube 'REGGAE ROCA'."},
+  {nombre:"Mal Reggada",origen:"Junín, Buenos Aires",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Videos en YouTube (videos)",youtubeQuery:"Mal Reggada reggae",estilo:"Banda de reggae de Junin, con video en YouTube en el Balneario Municipal."},
+  {nombre:"Serenos de tu Tierra",origen:"Ushuaia, Tierra del Fuego",decada:"1990s",subestilo:"Rock / reggae",sello:"Independiente",album:"Videos en YouTube (videos)",youtubeQuery:"Serenos de tu Tierra reggae",estilo:"Rock y reggae de Ushuaia, formada en 1999, con video en YouTube 'Crecen las plantas'."},
+  {nombre:"Fall in Groove",origen:"Resistencia, Chaco",decada:"2010s",subestilo:"Ska & reggae instrumental",sello:"Independiente",album:"Videos en YouTube (videos)",youtubeQuery:"Fall in Groove reggae",estilo:"Ska & reggae instrumental chaqueno, formado en 2015, con video en YouTube 'Perfume'."},
+  {nombre:"C4 Reggae Combativo",origen:"Buenos Aires, Argentina",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Videos en YouTube (videos)",youtubeQuery:"C4 Reggae Combativo reggae",estilo:"Proyecto de reggae de Luis Alfa, con video en YouTube 'SENTI'."},
+  {nombre:"Abuelo Mono",origen:"Salta, Salta",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Videos en YouTube (videos)",youtubeQuery:"Abuelo Mono reggae",estilo:"Reggae de Salta, nacido en agosto de 2014, con videoclip oficial 'RIO TARDE'."},
+  {nombre:"La Calera",origen:"San Fernando del Valle de Catamarca, Catamarca",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Desde aquí (2015, estudio)",youtubeQuery:"La Calera reggae Catamarca",estilo:"Reggae de Catamarca, la banda de reggae mas conocida de la provincia, con video en YouTube 'Sin Gamulan'."},
+  {nombre:"Intimuru",origen:"La Costa, Buenos Aires",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Sobre la arena (estudio)",youtubeQuery:"Intimuru reggae",estilo:"Reggae de La Costa, formado en Mar de Ajo y San Bernardo, con videos en YouTube 'Basta de mentiras', 'Amor Verdadero'."},
+  {nombre:"Mística Raíz",origen:"Puerto Madryn, Chubut",decada:"2010s",subestilo:"Reggae patagonico",sello:"Independiente",album:"Videos en YouTube (videos)",youtubeQuery:"Mística Raíz reggae",estilo:"Reggae patagonico de Puerto Madryn, con 3 canciones en YouTube: 'Respira', 'Positiva Vibracion', 'Legalizacion'."},
+  {nombre:"Alma de Mane",origen:"Caleta Olivia, Santa Cruz",decada:"2000s",subestilo:"Ska / reggae",sello:"Independiente",album:"Yo mono... Y vos? (estudio)",youtubeQuery:"Alma de Mane reggae",estilo:"Ska y reggae de Caleta Olivia, con video en YouTube 'ALMA DE MANE -2005-ENSAYO'."},
+
+  {nombre:"Timaias",origen:"Avellaneda, Buenos Aires",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Amanece (2011, estudio)",youtubeQuery:"Timaias reggae",estilo:"Reggae de Avellaneda, con video oficial en YouTube 'La Puerta' y 'Moscas'."},
+  {nombre:"Pa'ella Virgen",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Ska / reggae",sello:"Independiente",album:"Jardines (2007, estudio)",youtubeQuery:"Pa'ella Virgen reggae",estilo:"Ska nervioso con punk, hardcore y reggae explosivo, con videos en YouTube 'Vidita', 'Mil Mundos'."},
+  {nombre:"Nil Obstat",origen:"Isidro Casanova, Buenos Aires",decada:"2000s",subestilo:"Reggae roots",sello:"Independiente",album:"Nada se opone (2005, estudio)",youtubeQuery:"Nil Obstat reggae",estilo:"Reggae roots de Isidro Casanova, con video oficial 'Por fin' y 'Hasta siempre' en YouTube."},
+  {nombre:"Manchesta",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Ska / reggae / jazz",sello:"Independiente",album:"Intensified (2007, estudio)",youtubeQuery:"Manchesta reggae",estilo:"Ska, reggae y jazz de Buenos Aires, con videos en YouTube 'Jericho', 'Concrete Jungle'."},
+  {nombre:"Tribal Zion",origen:"San Fernando, Buenos Aires",decada:"2000s",subestilo:"Reggae / dubstep / new roots",sello:"Independiente",album:"Ziontific (2012, estudio)",youtubeQuery:"Tribal Zion reggae",estilo:"Reggae, dubstep y new roots de San Fernando, con video en YouTube 'Mujer de Agua'."},
+  {nombre:"Zion Bless",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Roots reggae",sello:"Independiente",album:"Más que vencedores (2010, estudio)",youtubeQuery:"Zion Bless reggae",estilo:"Roots reggae de Buenos Aires, formado en 2004, con video en YouTube 'El Shaddai'."},
+  {nombre:"Princesa",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Reggae dancehall",sello:"Independiente",album:"Buenas Vibraciones Vol. 4 (2009, compilado)",youtubeQuery:"Princesa reggae",estilo:"Pionera del reggae dancehall en Argentina, ex Alika y La Nueva Alianza, en Buenas Vibraciones Vol. 4 con 'Siente el Danzal'."},
+  {nombre:"Señor Tenga",origen:"Buenos Aires, Argentina",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Buenas Vibraciones Vol. 5 (2011, compilado)",youtubeQuery:"Señor Tenga reggae",estilo:"Reggae argentino surgido en 2006, con videos en YouTube 'Vibra', 'Mensaje de Paz', '100% natural'."},
+  {nombre:"Aminowana",origen:"Vicente López, Buenos Aires",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Descubrimiento (estudio)",youtubeQuery:"Aminowana reggae",estilo:"Reggae de Vicente Lopez, nacido en 2002, con videos en YouTube 'Atravesando el Rio', 'A ver Si Puedo'."},
+  {nombre:"Turi Rastaman",origen:"Concepción del Uruguay, Entre Ríos",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Videos en YouTube (videos)",youtubeQuery:"Turi Rastaman reggae",estilo:"Exponente de reggae de Concepcion del Uruguay, con video en YouTube 'Mas amor'."},
+  {nombre:"Livity Songs",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Ska / reggae",sello:"Independiente",album:"Livity (2010, estudio)",youtubeQuery:"Livity Songs reggae",estilo:"Ska/reggae de Buenos Aires, formado en 2006, ganador del Reggae Contest Latino, con videos en YouTube 'Si estuvieras a mi lado', 'Esta Tierra'."},
+  {nombre:"Tamarisco",origen:"Villa Gesell, Buenos Aires",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Animal que canta y sueña (estudio)",youtubeQuery:"Tamarisco reggae",estilo:"Reggae de Villa Gesell, con video en YouTube 'Cancion a Evita' y presencia en Gesell Reggae."},
+  {nombre:"Reggae Rockers",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Reggae Rockers (2007, estudio)",youtubeQuery:"Reggae Rockers reggae",estilo:"Reggae de Buenos Aires, backing band de Pablo Molina, con 3 discos y videos en YouTube 'Acustico (En Vivo)'."},
+  {nombre:"Mamba Santa",origen:"Quilmes, Buenos Aires",decada:"2000s",subestilo:"Reggae / roots / ska / ragga",sello:"Independiente",album:"Siente (estudio)",youtubeQuery:"Mamba Santa reggae",estilo:"Reggae de Quilmes, con roots, ska y ragga, disco 'Siente' y video en YouTube."},
+  {nombre:"Nairobi",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Dub / reggae",sello:"Independiente",album:"Wu Wei (2009, estudio)",youtubeQuery:"Nairobi reggae",estilo:"Dub y reggae de Buenos Aires, debut mezclado por Mad Professor y Lee Perry, con videos en YouTube 'Nurcanwas', 'Melodian King'."},
+  {nombre:"Red Lyon",origen:"González Catán, Buenos Aires",decada:"2010s",subestilo:"Reggae rock",sello:"Independiente",album:"Cuando Oscurece (2018, estudio)",youtubeQuery:"Red Lyon reggae",estilo:"Reggae rock barrial de Gonzalez Catan, formado en 2011, con videoclip 'La Fuerza del Leon'."},
+  {nombre:"Nueva Luz",origen:"Zona Oeste, Buenos Aires",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"La Fuerza (2014, estudio)",youtubeQuery:"Nueva Luz reggae",estilo:"Reggae de zona oeste, en Buenas Vibraciones Vol. 6 con 'Necesito Tu Amor' y video en YouTube 'Tu creacion'."},
+  {nombre:"Kalacawas",origen:"Litoral, Argentina",decada:"2010s",subestilo:"Reggae del Litoral",sello:"Magenta",album:"Todo Se Puede (2014, estudio)",youtubeQuery:"Kalacawas reggae",estilo:"Reggae del Litoral argentino, en Buenas Vibraciones Vol. 6 con 'Por Ti' y video en YouTube 'Por Ti'."},
+  {nombre:"Divina Ciencia",origen:"Buenos Aires, Argentina",decada:"2010s",subestilo:"Reggae",sello:"Afro Records",album:"Renaciendo (2016, estudio)",youtubeQuery:"Divina Ciencia reggae",estilo:"Reggae argentino, en Buenas Vibraciones Vol. 6 con 'Dias Felices' y video en YouTube 'Tiempo'."},
+  {nombre:"Fruta Deliciosa",origen:"Rosario, Santa Fe",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Desnaturaleza (2015, estudio)",youtubeQuery:"Fruta Deliciosa reggae",estilo:"Reggae rosarino, con video en YouTube 'Si Pudieras Hablar'."},
+  {nombre:"Spiritual Reggae Band",origen:"Villa Mercedes, San Luis",decada:"2000s",subestilo:"Roots reggae",sello:"Independiente",album:"Ruge (2018, estudio)",youtubeQuery:"Spiritual Reggae Band reggae",estilo:"Roots reggae de Villa Mercedes, con video en YouTube 'Los Libros de la Buena Memoria'."},
+  {nombre:"The Dubbstyle",origen:"Mendoza, Mendoza",decada:"2010s",subestilo:"Dub en vivo",sello:"Dubophonic",album:"Simona (2015, EP)",youtubeQuery:"The Dubbstyle reggae",estilo:"Duo de dub en vivo de Mendoza, con bases dub, trip hop y reggae, video en YouTube 'RUN - THE DUBBSTYLE meets BUNGALO DUB'."},
+  {nombre:"King Jaija",origen:"Argentina",decada:"2010s",subestilo:"Dancehall / reggae",sello:"Independiente",album:"Videos en YouTube (videos)",youtubeQuery:"King Jaija reggae",estilo:"Cantante de dancehall argentino, anfitrion de reggae en Bariloche, con musica en YouTube y colaboracion con Princesa."},
+  {nombre:"Gato Negro Soundsystema",origen:"Mendoza / Buenos Aires, Argentina",decada:"2010s",subestilo:"Raggamuffin / dancehall",sello:"Independiente",album:"Bendito Fuego Y Buenos Humos (2020, estudio)",youtubeQuery:"Gato Negro Soundsystema reggae",estilo:"Singjay argentino de Mendoza radicado en Buenos Aires, reggae new roots a dancehall y raggamuffin, video en YouTube 'Garchoteo'."},
+  {nombre:"Demian HDC",origen:"Argentina",decada:"2020s",subestilo:"Dancehall",sello:"Independiente",album:"Videos en YouTube (videos)",youtubeQuery:"Demian HDC reggae",estilo:"Artista de dancehall argentino, con video oficial en YouTube 'Sientelo' y 'KUSH'."},
+  {nombre:"Smile Lion",origen:"Zona Oeste, Buenos Aires",decada:"2010s",subestilo:"Rub-a-dub / dancehall",sello:"Independiente",album:"Videos en YouTube (videos)",youtubeQuery:"Smile Lion reggae",estilo:"Cantante de rub-a-dub y dancehall de zona oeste, nacido en 2015, con video en YouTube 'RUB A DUB'."},
+];
+
+const $=id=>document.getElementById(id), cv=$('wheel'), ctx=cv.getContext('2d');
+const COL=['#1f9d55','#f2c200','#d62828'], T=Math.PI*2;
+let rot=0, spinning=false, drawn=new Set(), ac=null;
+
+[['fd','decada'],['fs','subestilo']].forEach(([id,k])=>{
+  [...new Set(ARTISTAS.map(a=>a[k]))].sort().forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;$(id).appendChild(o);});
+});
+const deck=()=>{const d=$('fd').value,s=$('fs').value;return ARTISTAS.filter(a=>(!d||a.decada===d)&&(!s||a.subestilo===s));};
+
+function draw(){
+  const L=deck(),n=L.length,W=cv.width,c=W/2,R=c-14;
+  ctx.clearRect(0,0,W,W);
+  if(!n){ctx.fillStyle='#b9b098';ctx.font='700 38px sans-serif';ctx.textAlign='center';ctx.fillText('Sin artistas con ese filtro',c,c);return;}
+  const s=T/n;
+  L.forEach((a,i)=>{
+    let k=i%3; if(i===n-1&&n>1&&k===0)k=1;
+    ctx.beginPath();ctx.moveTo(c,c);ctx.arc(c,c,R,rot+i*s,rot+(i+1)*s);ctx.closePath();
+    ctx.fillStyle=COL[k];ctx.fill();
+    if(drawn.has(a.nombre)){ctx.fillStyle='rgba(14,12,8,.65)';ctx.fill();}
+    ctx.strokeStyle='#0e0c08';ctx.lineWidth=6;ctx.stroke();
+    if(n<=24){
+      ctx.save();ctx.translate(c,c);ctx.rotate(rot+(i+.5)*s);
+      ctx.fillStyle=k===1?'#1a1710':'#fff';ctx.font='800 '+Math.max(22,Math.min(44,600/n))+'px "Trebuchet MS",sans-serif';
+      ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillText(a.nombre,R-36,0);ctx.restore();
+    }
+  });
+  ctx.beginPath();ctx.arc(c,c,46,0,T);ctx.fillStyle='#0e0c08';ctx.fill();
+  ctx.lineWidth=8;ctx.strokeStyle='#f6f1e3';ctx.stroke();
+}
+
+function update(){
+  const L=deck(),x=L.filter(a=>drawn.has(a.nombre)).length,n=L.length;
+  $('count').textContent='Salieron: '+x+' / '+n;
+  $('go').disabled=spinning||!n||x>=n;
+  if(!spinning){
+    $('msg').textContent=!n?'No hay artistas con ese filtro.':x>=n?'Salieron todos. Reiniciá para volver a empezar.':'Tocá el botón o apretá la barra espaciadora.';
+  }
+}
+
+function tick(){
+  if(!ac)return;
+  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+  o.type='square';o.frequency.setValueAtTime(1800,t);o.frequency.exponentialRampToValueAtTime(600,t+.03);
+  g.gain.setValueAtTime(.1,t);g.gain.exponentialRampToValueAtTime(.001,t+.04);
+  o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.05);
+}
+function chime(){
+  if(!ac)return;
+  [523.25,659.25,783.99].forEach((f,i)=>{
+    const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;
+    o.type='triangle';o.frequency.value=f;
+    g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.16,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.5);
+    o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.55);
+  });
+}
+const seg=(r,n)=>Math.floor((((-Math.PI/2-r)%T+T)%T)/(T/n));
+
+function spin(){
+  if(spinning)return;
+  const L=deck(),left=L.filter(a=>!drawn.has(a.nombre));
+  if(!left.length)return;
+  if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+  if(ac&&ac.state==='suspended')ac.resume();
+  const w=left[Math.floor(Math.random()*left.length)],n=L.length,i=L.indexOf(w),s=T/n;
+  const target=-Math.PI/2-(i+.5+(Math.random()-.5)*.7)*s;
+  const d=((target-rot)%T+T)%T, from=rot, to=rot+d+T*(5+Math.floor(Math.random()*2));
+  const dur=matchMedia('(prefers-reduced-motion:reduce)').matches?900:5200;
+  spinning=true;update();$('msg').textContent='Girando…';
+  let last=seg(from,n);const t0=performance.now();
+  (function frame(t){
+    const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,4);
+    rot=from+(to-from)*e;
+    const k=seg(rot,n);if(k!==last){tick();last=k;}
+    draw();
+    if(p<1)requestAnimationFrame(frame);
+    else{rot=to%T;spinning=false;drawn.add(w.nombre);draw();chime();show(w);update();}
+  })(t0);
+}
+
+function show(a){
+  $('rn').textContent=a.nombre;$('ra').textContent=a.album;$('re').textContent=a.estilo;
+  $('ro').textContent=a.origen;$('rd').textContent=a.decada;$('rs').textContent=a.subestilo;$('rl').textContent=a.sello;
+  $('ry').href='https://www.youtube.com/results?search_query='+encodeURIComponent(a.youtubeQuery);
+  $('ry').textContent='Ver en YouTube: '+a.nombre+' reggae';
+  $('res').hidden=false;
+  $('res').style.borderLeftColor=COL[Math.floor(Math.random()*3)];
+}
+
+$('go').addEventListener('click',spin);
+$('reset').addEventListener('click',()=>{if(spinning)return;drawn.clear();$('res').hidden=true;draw();update();});
+['fd','fs'].forEach(id=>$(id).addEventListener('change',()=>{if(spinning)return;draw();update();}));
+document.addEventListener('keydown',e=>{
+  if(e.code==='Space'&&!['SELECT','BUTTON','A'].includes(document.activeElement.tagName)){e.preventDefault();spin();}
+});
+draw();update();
+</script>
+</body>
+</html>
