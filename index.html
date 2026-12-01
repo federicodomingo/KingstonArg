@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kingston Arg — Ruleta del Reggae Argentino · 468 artistas verificados</title>
+<title>Kingston Arg — Ruleta del Reggae Argentino · 469 artistas verificados</title>
 <style>
 :root{--bg:#0e0c08;--card:#1a1710;--ink:#f6f1e3;--mut:#b9b098;--g:#1f9d55;--y:#f2c200;--r:#d62828;--line:#3a3320;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Ubuntu","Trebuchet MS",Verdana,sans-serif;padding:0 14px 40px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Trebuchet MS",Verdana,sans-serif;padding:0 14px 40px}
 header{display:flex;align-items:center;justify-content:center;gap:14px;padding:18px 0 14px;border-bottom:6px solid;border-image:linear-gradient(90deg,var(--g) 33%,var(--y) 33% 66%,var(--r) 66%) 1;max-width:620px;margin:0 auto}
 header svg{width:54px;height:36px;border-radius:3px;box-shadow:0 0 0 2px var(--line);flex:none}
 h1{margin:0;font-size:clamp(1.6rem,6vw,2.3rem);line-height:1.05;font-weight:800;letter-spacing:.2px}
@@ -16,8 +16,9 @@ h1{margin:0;font-size:clamp(1.6rem,6vw,2.3rem);line-height:1.05;font-weight:800;
 main{max-width:620px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:18px}
 .filters{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%}
 select{flex:1 1 200px;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:8px;padding:10px;font:inherit}
-.stage{position:relative;width:min(92vw,500px);aspect-ratio:1;cursor:pointer;touch-action:manipulation}
-.stage:focus-visible{outline:3px solid #fff;outline-offset:4px;border-radius:50%}
+.stage{position:relative;width:min(92vw,500px);aspect-ratio:1;cursor:pointer}
+.stage.spinning{animation:shake .18s linear infinite}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(1px) rotate(.15deg)}75%{transform:translateX(-1px) rotate(-.15deg)}}
 canvas{width:100%;height:100%;display:block}
 .pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:32px solid var(--ink);filter:drop-shadow(0 2px 0 var(--bg));pointer-events:none}
 .bar{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
@@ -31,8 +32,6 @@ button,.yt{font:inherit;font-weight:800;border:0;border-radius:10px;cursor:point
 #msg{color:var(--mut);margin:0;min-height:1.5em;text-align:center}
 .res{width:100%;background:var(--card);border:2px solid var(--line);border-left:8px solid var(--g);border-radius:12px;padding:18px 18px 20px}
 .res[hidden]{display:none}
-.res.destacado{animation:destacar 1.2s ease-in-out 2;border-left-color:var(--y)!important;box-shadow:0 0 0 3px var(--y)}
-@keyframes destacar{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
 .res h2{margin:0 0 2px;font-size:1.6rem;line-height:1.15}
 .res .al{color:var(--y);font-weight:700;margin:0 0 10px}
 .res p.es{margin:0 0 12px;font-size:1.05rem}
@@ -40,26 +39,28 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0 0 16px}
 dt{color:var(--mut)}dd{margin:0}
 .yt{background:var(--r);color:#fff;padding:14px 20px;width:100%;font-size:1.05rem;box-shadow:0 4px 0 #8a1414}
 .yt:active{transform:translateY(3px);box-shadow:0 1px 0 #8a1414}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.res.flash{border-color:var(--y);box-shadow:0 0 0 4px rgba(242,194,0,.55),0 0 28px rgba(242,194,0,.45);animation:pulse 1s ease-in-out 3}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(242,194,0,.35),0 0 34px rgba(242,194,0,.6)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.stage.spinning{animation:none}}
 </style>
 </head>
 <body>
 <header>
   <svg viewBox="0 0 54 36" role="img" aria-label="Bandera de Argentina"><rect width="54" height="36" fill="#74acdf"/><rect y="12" width="54" height="12" fill="#fff"/><circle cx="27" cy="18" r="4.2" fill="#f6b40e"/><circle cx="27" cy="18" r="4.2" fill="none" stroke="#c98a00" stroke-width=".8"/></svg>
-  <div class="brand"><h1>Kingston Arg</h1><p class="brand-sub">Ruleta del Reggae Argentino · 468 artistas</p></div>
+  <div class="brand"><h1>Kingston Arg</h1><p class="brand-sub">Ruleta del Reggae Argentino · 469 artistas</p></div>
 </header>
 <main>
   <div class="filters">
     <select id="fd" aria-label="Filtrar por década"><option value="">Todas las décadas</option></select>
     <select id="fs" aria-label="Filtrar por subestilo"><option value="">Todos los subestilos</option></select>
   </div>
-  <div class="stage" id="stage" role="button" tabindex="0" aria-label="Girar la ruleta: tocá en cualquier parte de la ruleta, incluido el sol del centro" title="Tocá la ruleta para sortear"><canvas id="wheel" width="1000" height="1000"></canvas><div class="pointer"></div></div>
+  <div class="stage" id="stage" tabindex="0" role="button" aria-label="Girar la ruleta"><canvas id="wheel" width="1000" height="1000"></canvas><div class="pointer"></div></div>
   <div class="bar">
     <button id="go">Sortear artista</button>
     <span id="count" aria-live="polite"></span>
     <button id="reset">Reiniciar</button>
   </div>
-  <p id="msg">Tocá la ruleta, el sol del centro, el botón o apretá la barra espaciadora.</p>
+  <p id="msg">Tocá la ruleta, el botón o apretá la barra espaciadora.</p>
   <section class="res" id="res" hidden aria-live="polite" tabindex="-1">
     <h2 id="rn"></h2>
     <p class="al" id="ra"></p>
@@ -110,7 +111,7 @@ const ARTISTAS = [
   {nombre:"Mamá Perfecta",origen:"San Juan, San Juan",decada:"2000s",subestilo:"Reggae / dancehall",sello:"Independiente",album:"Liberate (2012, estudio)",youtubeQuery:"Mamá Perfecta reggae",estilo:"Reggae-dancehall de San Juan, con videoclip Liberate y regreso en 2025."},
   {nombre:"Todos Al Obelisco",origen:"Buenos Aires (CABA)",decada:"1980s",subestilo:"Reggae",sello:"Independiente",album:"Todos Al Obelisco (1988, estudio)",youtubeQuery:"Todos Al Obelisco reggae",estilo:"Pioneros del reggae argentino de los 80."},
   {nombre:"Maleza",origen:"Burzaco, Buenos Aires",decada:"1990s",subestilo:"Reggae roots / reggae rock",sello:"Independiente",album:"La sepultan y resiste (2005, estudio)",youtubeQuery:"Maleza reggae",estilo:"Reggae roots oscuro y rockero del sur, formada por ex THC y Mercado Negro con Mariano Belgrano."},
-  
+  {nombre:"Alfonso S'Entrega",origen:"Buenos Aires (CABA)",decada:"1980s",subestilo:"Reggae / rock",sello:"Independiente",album:"Alfonso S'Entrega (1987, estudio)",youtubeQuery:"Alfonso S'Entrega reggae",estilo:"De las primeras bandas en cantar reggae en español."},
   {nombre:"Hurlingham Reggae Band",origen:"Hurlingham, Buenos Aires",decada:"1980s",subestilo:"Reggae",sello:"Independiente",album:"Material en vivo (estudio)",youtubeQuery:"Hurlingham Reggae Band reggae",estilo:"Proyecto paralelo de Sumo, primer reggae argentino grabado."},
   {nombre:"Mensajeros Reggae",origen:"Buenos Aires (CABA)",decada:"1990s",subestilo:"Roots reggae",sello:"Independiente",album:"Mensajeros (1998, estudio)",youtubeQuery:"Mensajeros Reggae reggae",estilo:"Semillero del roots, donde cantó Dread Mar I."},
   {nombre:"Donald",origen:"Buenos Aires (CABA)",decada:"1960s",subestilo:"Reggae pop / early reggae",sello:"Odeon",album:"Scaba Badí Bidú (1970, estudio)",youtubeQuery:"Donald reggae",estilo:"Autor del primer reggae argentino en 1970."},
@@ -146,11 +147,9 @@ const ARTISTAS = [
   {nombre:"Demián Ismael",origen:"Buenos Aires (CABA)",decada:"2020s",subestilo:"Reggae / cantautor",sello:"Independiente",album:"Todo este Sol (2025, estudio)",youtubeQuery:"Demián Ismael reggae",estilo:"Cantautor de reggae esperanzador, single El Cielo."},
   {nombre:"Los Auténticos Decadentes",origen:"Buenos Aires (CABA)",decada:"1980s",subestilo:"Ska / reggae / cumbia",sello:"Sony Music",album:"El Milagro Argentino (1989, estudio)",youtubeQuery:"Los Auténticos Decadentes reggae",estilo:"Ska, reggae y cumbia con humor, clásicos del rock nacional y homenajeados en Los Auténticos Reggaementes."},
   {nombre:"Klub",origen:"Buenos Aires (CABA)",decada:"2010s",subestilo:"Reggae / homenaje",sello:"Independiente",album:"Los Auténticos Reggaementes (2024, estudio)",youtubeQuery:"Klub reggae",estilo:"Banda de reggae que versiona clásicos decadentes con Dread Mar I."},
-  {nombre:"Vibración Reggae",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Roots reggae",sello:"Independiente",album:"Vibracion Reggae (2008, estudio)",youtubeQuery:"Vibración Reggae reggae",estilo:"Roots de zona sur."},
-  {nombre:"Butumbaba",origen:"Santa Fe, Santa Fe",decada:"1990s",subestilo:"Roots reggae",sello:"Independiente",album:"Butumbaba (2000, estudio)",youtubeQuery:"Butumbaba reggae",estilo:"Roots santafesino con sonido propio."},
+    {nombre:"Butumbaba",origen:"Santa Fe, Santa Fe",decada:"1990s",subestilo:"Roots reggae",sello:"Independiente",album:"Butumbaba (2000, estudio)",youtubeQuery:"Butumbaba reggae",estilo:"Roots santafesino con sonido propio."},
   {nombre:"Palo y Mano",origen:"Córdoba, Córdoba",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Palo y Mano (2008, estudio)",youtubeQuery:"Palo y Mano reggae",estilo:"Reggae cordobés del interior."},
-  {nombre:"Rondamón",origen:"Mar del Plata, Buenos Aires",decada:"2000s",subestilo:"Reggae / roots",sello:"Independiente",album:"Rondamon (2010, estudio)",youtubeQuery:"Rondamón reggae",estilo:"Reggae marplatense, fundada en 2002, con videos Ciclos y Quién sos."},
-  {nombre:"Nueve Millas",origen:"Mendoza, Mendoza",decada:"2000s",subestilo:"Dub / roots reggae",sello:"Independiente",album:"Nueve Millas (2007, estudio)",youtubeQuery:"Nueve Millas reggae",estilo:"Dub y roots de Mendoza."},
+    {nombre:"Nueve Millas",origen:"Mendoza, Mendoza",decada:"2000s",subestilo:"Dub / roots reggae",sello:"Independiente",album:"Nueve Millas (2007, estudio)",youtubeQuery:"Nueve Millas reggae",estilo:"Dub y roots de Mendoza."},
   {nombre:"Cafundó",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Reggae / sambareggae",sello:"Independiente",album:"Cafundó (2010, estudio)",youtubeQuery:"Cafundó reggae",estilo:"Percusión y sambareggae."},
   {nombre:"Argies",origen:"Rosario, Santa Fe",decada:"1980s",subestilo:"Ska / reggae / punk",sello:"Independiente",album:"Argies (1998, estudio)",youtubeQuery:"Argies reggae",estilo:"Ska, punk y reggae rosarino."},
   {nombre:"Mamita Peyote",origen:"Rosario, Santa Fe",decada:"2010s",subestilo:"Reggae / rocksteady / ska",sello:"Independiente",album:"Mamita Peyote (2013, estudio)",youtubeQuery:"Mamita Peyote reggae",estilo:"Rocksteady, reggae y ska jazz de Rosario."},
@@ -482,7 +481,7 @@ const ARTISTAS = [
   {nombre:"La 70/30",origen:"Ushuaia, Tierra del Fuego",decada:"2010s",subestilo:"Reggae / ska",sello:"Independiente",album:"La 70/30 (2019, estudio)",youtubeQuery:"La 70/30 reggae",estilo:"Reggae y ska de Ushuaia, en la lista de bandas fueguinas."},
   {nombre:"Perros de la Calle OK",origen:"Ushuaia, Tierra del Fuego",decada:"2010s",subestilo:"Rock / reggae",sello:"Independiente",album:"Perros de la Calle OK (2018, estudio)",youtubeQuery:"Perros de la Calle OK reggae",estilo:"Rock y reggae de Ushuaia, en la lista de bandas fueguinas."},
   {nombre:"Big L Funk",origen:"Ushuaia, Tierra del Fuego",decada:"2010s",subestilo:"Funk / reggae",sello:"Independiente",album:"Big L Funk (2019, estudio)",youtubeQuery:"Big L Funk reggae",estilo:"Funk y reggae de Ushuaia, en la lista de bandas fueguinas."},
-  
+  {nombre:"Rondamón",origen:"Mar del Plata, Buenos Aires",decada:"2000s",subestilo:"Reggae roots",sello:"Independiente",album:"Con permisito (2013, estudio)",youtubeQuery:"Rondamón reggae",estilo:"Reggae de Mar del Plata, fundada en 2002, con videos Ciclos y Quién sos."},
   {nombre:"Suma Paciencia",origen:"Concepción del Uruguay, Entre Ríos",decada:"2010s",subestilo:"Reggae roots",sello:"Independiente",album:"Suma Paciencia (2019, estudio)",youtubeQuery:"Suma Paciencia reggae",estilo:"Reggae de Concepción del Uruguay, con videos Baja y Cosas Buenas."},
   {nombre:"THC",origen:"Trelew, Chubut",decada:"2020s",subestilo:"Reggae roots / combativo",sello:"Independiente",album:"THC (2022, estudio)",youtubeQuery:"THC reggae Trelew",estilo:"Reggae roots combativo de Trelew, formada en 2021, en PelaGatos con Por mi mismo."},
   {nombre:"Poder Natural",origen:"Santa Fe, Santa Fe",decada:"2010s",subestilo:"Reggae roots",sello:"Independiente",album:"Poder Natural (2019, estudio)",youtubeQuery:"Poder Natural reggae",estilo:"Reggae de Santa Fe, con canal de YouTube propio y DVD en vivo en Tribus."},
@@ -496,7 +495,7 @@ const ARTISTAS = [
   {nombre:"Sessiones",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Reggae / dub",sello:"Independiente",album:"Buenas Vibraciones Vol. 1 (2004, compilado)",youtubeQuery:"Sessiones reggae",estilo:"Reggae y dub de Buenos Aires, en Buenas Vibraciones Vol. 1 con Hipnótico Dub."},
   {nombre:"Miseria",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Reggae roots",sello:"Independiente",album:"Buenas Vibraciones Vol. 1 (2004, compilado)",youtubeQuery:"Miseria reggae",estilo:"Reggae de Buenos Aires, en Buenas Vibraciones Vol. 1 con América del Sur."},
   {nombre:"U-Niko & Baltazar",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Reggae roots",sello:"Independiente",album:"Buenas Vibraciones Vol. 1 (2004, compilado)",youtubeQuery:"U-Niko Baltazar reggae",estilo:"Reggae de Buenos Aires, en Buenas Vibraciones Vol. 1 con No Soy Yo."},
-  
+  {nombre:"Vibración Reggae",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Reggae roots",sello:"Independiente",album:"Buenas Vibraciones Vol. 1 (2004, compilado)",youtubeQuery:"Vibración Reggae reggae",estilo:"Reggae de Buenos Aires, en Buenas Vibraciones Vol. 1 con Liberación."},
   {nombre:"Anamilé",origen:"Ensenada, Buenos Aires",decada:"2020s",subestilo:"Reggae / dancehall",sello:"Independiente",album:"Luz y oscuridad (2023, estudio)",youtubeQuery:"Anamilé reggae",estilo:"Cantante y compositora de Manada Reggae, de Ensenada, con videos Alma en pena y El Palmar."},
   {nombre:"Alphonso S'Entrega",origen:"Buenos Aires (CABA)",decada:"1980s",subestilo:"Reggae / ska",sello:"Universal Music Argentina",album:"Alphonso S'Entrega (1986, estudio)",youtubeQuery:"Alphonso S'Entrega reggae",estilo:"Banda de Buenos Aires surgida en 1980 en pubs under, con influencias de reggae y ska, con videos Barrio Chino y en Badía."},
 
@@ -510,19 +509,19 @@ const ARTISTAS = [
   {nombre:"Noseo",origen:"Buenos Aires, Argentina",decada:"2010s",subestilo:"Dub instrumental",sello:"Independiente",album:"Buenas Vibraciones (compilado)",youtubeQuery:"Noseo reggae",estilo:"Dub instrumental argentino presente en Buenas Vibraciones Vol. 7."},
   {nombre:"La Cosa del Pantano",origen:"Buenos Aires, Argentina",decada:"2010s",subestilo:"Dub instrumental",sello:"Independiente",album:"Buenas Vibraciones (compilado)",youtubeQuery:"La Cosa del Pantano reggae",estilo:"Dub instrumental argentino presente en Buenas Vibraciones Vol. 7."},
   {nombre:"Junior C",origen:"Buenos Aires, Argentina",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Buenas Vibraciones (compilado)",youtubeQuery:"Junior C reggae",estilo:"Reggae argentino presente en Buenas Vibraciones Vol. 6 con Nestor Ramljak."},
-  {nombre:"Skalarrastra",origen:"San Salvador de Jujuy, Jujuy",decada:"2010s",subestilo:"Ska / reggae / afrobeat",sello:"Independiente",album:"Videos en YouTube (sin disco de estudio)",youtubeQuery:"Skalarrastra reggae",estilo:"Ska-reggae-afrobeat de Jujuy, con video en YouTube 'Grass Roots'."},
-  {nombre:"Cabarette Ska Dub",origen:"San Salvador de Jujuy, Jujuy",decada:"2010s",subestilo:"Ska / reggae",sello:"Independiente",album:"Videos en YouTube (sin disco de estudio)",youtubeQuery:"Cabarette Ska Dub reggae",estilo:"Primera banda de ska de Jujuy, con ska, reggae y funk, con video en YouTube."},
+  {nombre:"Skalarrastra",origen:"San Salvador de Jujuy, Jujuy",decada:"2010s",subestilo:"Ska / reggae / afrobeat",sello:"Independiente",album:"Videos en YouTube (videos)",youtubeQuery:"Skalarrastra reggae",estilo:"Ska-reggae-afrobeat de Jujuy, con video en YouTube 'Grass Roots'."},
+  {nombre:"Cabarette Ska Dub",origen:"San Salvador de Jujuy, Jujuy",decada:"2010s",subestilo:"Ska / reggae",sello:"Independiente",album:"Videos en YouTube (videos)",youtubeQuery:"Cabarette Ska Dub reggae",estilo:"Primera banda de ska de Jujuy, con ska, reggae y funk, con video en YouTube."},
   {nombre:"Sinsemina",origen:"Neuquén, Neuquén",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Resistiendo (2011, DVD en vivo)",youtubeQuery:"Sinsemina reggae Neuquen",estilo:"Reggae de Neuquen, con canal de YouTube propio y videos oficiales 'No Mama', 'No a La Megamineria'."},
-  {nombre:"El Cogoyo",origen:"Mendoza, Mendoza",decada:"2000s",subestilo:"Reggae-fusion",sello:"Independiente",album:"Videos en YouTube (sin disco de estudio)",youtubeQuery:"El Cogoyo reggae",estilo:"Legendaria banda de reggae-fusion de Cuyo, con video en YouTube 'La Vuelta'."},
-  {nombre:"South Syndicate",origen:"Monte Grande, Buenos Aires",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Videos en YouTube (sin disco de estudio)",youtubeQuery:"South Syndicate reggae",estilo:"Reggae de Monte Grande, Zona Sur, con video en YouTube 'REGGAE ROCA'."},
-  {nombre:"Mal Reggada",origen:"Junín, Buenos Aires",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Videos en YouTube (sin disco de estudio)",youtubeQuery:"Mal Reggada reggae",estilo:"Banda de reggae de Junin, con video en YouTube en el Balneario Municipal."},
-  {nombre:"Serenos de tu Tierra",origen:"Ushuaia, Tierra del Fuego",decada:"1990s",subestilo:"Rock / reggae",sello:"Independiente",album:"Videos en YouTube (sin disco de estudio)",youtubeQuery:"Serenos de tu Tierra reggae",estilo:"Rock y reggae de Ushuaia, formada en 1999, con video en YouTube 'Crecen las plantas'."},
-  {nombre:"Fall in Groove",origen:"Resistencia, Chaco",decada:"2010s",subestilo:"Ska & reggae instrumental",sello:"Independiente",album:"Videos en YouTube (sin disco de estudio)",youtubeQuery:"Fall in Groove reggae",estilo:"Ska & reggae instrumental chaqueno, formado en 2015, con video en YouTube 'Perfume'."},
-  {nombre:"C4 Reggae Combativo",origen:"Buenos Aires, Argentina",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Videos en YouTube (sin disco de estudio)",youtubeQuery:"C4 Reggae Combativo reggae",estilo:"Proyecto de reggae de Luis Alfa, con video en YouTube 'SENTI'."},
-  {nombre:"Abuelo Mono",origen:"Salta, Salta",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Videos en YouTube (sin disco de estudio)",youtubeQuery:"Abuelo Mono reggae",estilo:"Reggae de Salta, formado en agosto de 2014, con videoclip oficial 'RIO TARDE'."},
+  {nombre:"El Cogoyo",origen:"Mendoza, Mendoza",decada:"2000s",subestilo:"Reggae-fusion",sello:"Independiente",album:"Videos en YouTube (videos)",youtubeQuery:"El Cogoyo reggae",estilo:"Legendaria banda de reggae-fusion de Cuyo, con video en YouTube 'La Vuelta'."},
+  {nombre:"South Syndicate",origen:"Monte Grande, Buenos Aires",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Videos en YouTube (videos)",youtubeQuery:"South Syndicate reggae",estilo:"Reggae de Monte Grande, Zona Sur, con video en YouTube 'REGGAE ROCA'."},
+  {nombre:"Mal Reggada",origen:"Junín, Buenos Aires",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Videos en YouTube (videos)",youtubeQuery:"Mal Reggada reggae",estilo:"Banda de reggae de Junin, con video en YouTube en el Balneario Municipal."},
+  {nombre:"Serenos de tu Tierra",origen:"Ushuaia, Tierra del Fuego",decada:"1990s",subestilo:"Rock / reggae",sello:"Independiente",album:"Videos en YouTube (videos)",youtubeQuery:"Serenos de tu Tierra reggae",estilo:"Rock y reggae de Ushuaia, formada en 1999, con video en YouTube 'Crecen las plantas'."},
+  {nombre:"Fall in Groove",origen:"Resistencia, Chaco",decada:"2010s",subestilo:"Ska & reggae instrumental",sello:"Independiente",album:"Videos en YouTube (videos)",youtubeQuery:"Fall in Groove reggae",estilo:"Ska & reggae instrumental chaqueno, formado en 2015, con video en YouTube 'Perfume'."},
+  {nombre:"C4 Reggae Combativo",origen:"Buenos Aires, Argentina",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Videos en YouTube (videos)",youtubeQuery:"C4 Reggae Combativo reggae",estilo:"Proyecto de reggae de Luis Alfa, con video en YouTube 'SENTI'."},
+  {nombre:"Abuelo Mono",origen:"Salta, Salta",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Videos en YouTube (videos)",youtubeQuery:"Abuelo Mono reggae",estilo:"Reggae de Salta, nacido en agosto de 2014, con videoclip oficial 'RIO TARDE'."},
   {nombre:"La Calera",origen:"San Fernando del Valle de Catamarca, Catamarca",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Desde aquí (2015, estudio)",youtubeQuery:"La Calera reggae Catamarca",estilo:"Reggae de Catamarca, la banda de reggae mas conocida de la provincia, con video en YouTube 'Sin Gamulan'."},
   {nombre:"Intimuru",origen:"La Costa, Buenos Aires",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Sobre la arena (estudio)",youtubeQuery:"Intimuru reggae",estilo:"Reggae de La Costa, formado en Mar de Ajo y San Bernardo, con videos en YouTube 'Basta de mentiras', 'Amor Verdadero'."},
-  {nombre:"Mística Raíz",origen:"Puerto Madryn, Chubut",decada:"2010s",subestilo:"Reggae patagonico",sello:"Independiente",album:"Videos en YouTube (sin disco de estudio)",youtubeQuery:"Mística Raíz reggae",estilo:"Reggae patagonico de Puerto Madryn, con 3 canciones en YouTube: 'Respira', 'Positiva Vibracion', 'Legalizacion'."},
+  {nombre:"Mística Raíz",origen:"Puerto Madryn, Chubut",decada:"2010s",subestilo:"Reggae patagonico",sello:"Independiente",album:"Videos en YouTube (videos)",youtubeQuery:"Mística Raíz reggae",estilo:"Reggae patagonico de Puerto Madryn, con 3 canciones en YouTube: 'Respira', 'Positiva Vibracion', 'Legalizacion'."},
   {nombre:"Alma de Mane",origen:"Caleta Olivia, Santa Cruz",decada:"2000s",subestilo:"Ska / reggae",sello:"Independiente",album:"Yo mono... Y vos? (estudio)",youtubeQuery:"Alma de Mane reggae",estilo:"Ska y reggae de Caleta Olivia, con video en YouTube 'ALMA DE MANE -2005-ENSAYO'."},
 
   {nombre:"Timaias",origen:"Avellaneda, Buenos Aires",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Amanece (2011, estudio)",youtubeQuery:"Timaias reggae",estilo:"Reggae de Avellaneda, con video oficial en YouTube 'La Puerta' y 'Moscas'."},
@@ -534,7 +533,7 @@ const ARTISTAS = [
   {nombre:"Princesa",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Reggae dancehall",sello:"Independiente",album:"Buenas Vibraciones Vol. 4 (2009, compilado)",youtubeQuery:"Princesa reggae",estilo:"Pionera del reggae dancehall en Argentina, ex Alika y La Nueva Alianza, en Buenas Vibraciones Vol. 4 con 'Siente el Danzal'."},
   {nombre:"Señor Tenga",origen:"Buenos Aires, Argentina",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Buenas Vibraciones Vol. 5 (2011, compilado)",youtubeQuery:"Señor Tenga reggae",estilo:"Reggae argentino surgido en 2006, con videos en YouTube 'Vibra', 'Mensaje de Paz', '100% natural'."},
   {nombre:"Aminowana",origen:"Vicente López, Buenos Aires",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Descubrimiento (estudio)",youtubeQuery:"Aminowana reggae",estilo:"Reggae de Vicente Lopez, nacido en 2002, con videos en YouTube 'Atravesando el Rio', 'A ver Si Puedo'."},
-  {nombre:"Turi Rastaman",origen:"Concepción del Uruguay, Entre Ríos",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Videos en YouTube (sin disco de estudio)",youtubeQuery:"Turi Rastaman reggae",estilo:"Exponente de reggae de Concepcion del Uruguay, con video en YouTube 'Mas amor'."},
+  {nombre:"Turi Rastaman",origen:"Concepción del Uruguay, Entre Ríos",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Videos en YouTube (videos)",youtubeQuery:"Turi Rastaman reggae",estilo:"Exponente de reggae de Concepcion del Uruguay, con video en YouTube 'Mas amor'."},
   {nombre:"Livity Songs",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Ska / reggae",sello:"Independiente",album:"Livity (2010, estudio)",youtubeQuery:"Livity Songs reggae",estilo:"Ska/reggae de Buenos Aires, formado en 2006, ganador del Reggae Contest Latino, con videos en YouTube 'Si estuvieras a mi lado', 'Esta Tierra'."},
   {nombre:"Tamarisco",origen:"Villa Gesell, Buenos Aires",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Animal que canta y sueña (estudio)",youtubeQuery:"Tamarisco reggae",estilo:"Reggae de Villa Gesell, con video en YouTube 'Cancion a Evita' y presencia en Gesell Reggae."},
   {nombre:"Reggae Rockers",origen:"Buenos Aires (CABA)",decada:"2000s",subestilo:"Reggae",sello:"Independiente",album:"Reggae Rockers (2007, estudio)",youtubeQuery:"Reggae Rockers reggae",estilo:"Reggae de Buenos Aires, backing band de Pablo Molina, con 3 discos y videos en YouTube 'Acustico (En Vivo)'."},
@@ -547,10 +546,10 @@ const ARTISTAS = [
   {nombre:"Fruta Deliciosa",origen:"Rosario, Santa Fe",decada:"2010s",subestilo:"Reggae",sello:"Independiente",album:"Desnaturaleza (2015, estudio)",youtubeQuery:"Fruta Deliciosa reggae",estilo:"Reggae rosarino, con video en YouTube 'Si Pudieras Hablar'."},
   {nombre:"Spiritual Reggae Band",origen:"Villa Mercedes, San Luis",decada:"2000s",subestilo:"Roots reggae",sello:"Independiente",album:"Ruge (2018, estudio)",youtubeQuery:"Spiritual Reggae Band reggae",estilo:"Roots reggae de Villa Mercedes, con video en YouTube 'Los Libros de la Buena Memoria'."},
   {nombre:"The Dubbstyle",origen:"Mendoza, Mendoza",decada:"2010s",subestilo:"Dub en vivo",sello:"Dubophonic",album:"Simona (2015, EP)",youtubeQuery:"The Dubbstyle reggae",estilo:"Duo de dub en vivo de Mendoza, con bases dub, trip hop y reggae, video en YouTube 'RUN - THE DUBBSTYLE meets BUNGALO DUB'."},
-  {nombre:"King Jaija",origen:"Argentina",decada:"2010s",subestilo:"Dancehall / reggae",sello:"Independiente",album:"Videos en YouTube (sin disco de estudio)",youtubeQuery:"King Jaija reggae",estilo:"Cantante de dancehall argentino, anfitrion de reggae en Bariloche, con musica en YouTube y colaboracion con Princesa."},
+  {nombre:"King Jaija",origen:"Argentina",decada:"2010s",subestilo:"Dancehall / reggae",sello:"Independiente",album:"Videos en YouTube (videos)",youtubeQuery:"King Jaija reggae",estilo:"Cantante de dancehall argentino, anfitrion de reggae en Bariloche, con musica en YouTube y colaboracion con Princesa."},
   {nombre:"Gato Negro Soundsystema",origen:"Mendoza / Buenos Aires, Argentina",decada:"2010s",subestilo:"Raggamuffin / dancehall",sello:"Independiente",album:"Bendito Fuego Y Buenos Humos (2020, estudio)",youtubeQuery:"Gato Negro Soundsystema reggae",estilo:"Singjay argentino de Mendoza radicado en Buenos Aires, reggae new roots a dancehall y raggamuffin, video en YouTube 'Garchoteo'."},
-  {nombre:"Demian HDC",origen:"Argentina",decada:"2020s",subestilo:"Dancehall",sello:"Independiente",album:"Videos en YouTube (sin disco de estudio)",youtubeQuery:"Demian HDC reggae",estilo:"Artista de dancehall argentino, con video oficial en YouTube 'Sientelo' y 'KUSH'."},
-  {nombre:"Smile Lion",origen:"Zona Oeste, Buenos Aires",decada:"2010s",subestilo:"Rub-a-dub / dancehall",sello:"Independiente",album:"Videos en YouTube (sin disco de estudio)",youtubeQuery:"Smile Lion reggae",estilo:"Cantante de rub-a-dub y dancehall de zona oeste, activo desde 2015, con video en YouTube 'RUB A DUB'."},
+  {nombre:"Demian HDC",origen:"Argentina",decada:"2020s",subestilo:"Dancehall",sello:"Independiente",album:"Videos en YouTube (videos)",youtubeQuery:"Demian HDC reggae",estilo:"Artista de dancehall argentino, con video oficial en YouTube 'Sientelo' y 'KUSH'."},
+  {nombre:"Smile Lion",origen:"Zona Oeste, Buenos Aires",decada:"2010s",subestilo:"Rub-a-dub / dancehall",sello:"Independiente",album:"Videos en YouTube (videos)",youtubeQuery:"Smile Lion reggae",estilo:"Cantante de rub-a-dub y dancehall de zona oeste, nacido en 2015, con video en YouTube 'RUB A DUB'."},
 ];
 
 const $=id=>document.getElementById(id), cv=$('wheel'), ctx=cv.getContext('2d');
@@ -572,24 +571,53 @@ function draw(){
     ctx.beginPath();ctx.moveTo(c,c);ctx.arc(c,c,R,rot+i*s,rot+(i+1)*s);ctx.closePath();
     ctx.fillStyle=COL[k];ctx.fill();
     if(drawn.has(a.nombre)){ctx.fillStyle='rgba(14,12,8,.65)';ctx.fill();}
-    ctx.strokeStyle='#0e0c08';ctx.lineWidth=n>100?1:n>40?2:6;ctx.stroke();
+    ctx.strokeStyle='#0e0c08';ctx.lineWidth=n>200?1:n>80?2:6;ctx.stroke();
     if(n<=24){
       ctx.save();ctx.translate(c,c);ctx.rotate(rot+(i+.5)*s);
       ctx.fillStyle=k===1?'#1a1710':'#fff';ctx.font='800 '+Math.max(22,Math.min(44,600/n))+'px "Trebuchet MS",sans-serif';
       ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillText(a.nombre,R-36,0);ctx.restore();
     }
   });
-  // Sol central clicable: rayos + círculo amarillo (antes era solo un círculo oscuro vacío)
-  const sunR=78;
-  ctx.save();ctx.translate(c,c);
-  ctx.fillStyle='#f2c200';
-  for(let k=0;k<12;k++){ctx.save();ctx.rotate(k*T/12);ctx.beginPath();ctx.moveTo(0,-sunR-6);ctx.lineTo(-9,-sunR-30);ctx.lineTo(9,-sunR-30);ctx.closePath();ctx.fill();ctx.restore();}
-  ctx.beginPath();ctx.arc(0,0,sunR,0,T);ctx.fillStyle='#f2c200';ctx.fill();
-  ctx.lineWidth=6;ctx.strokeStyle='#1a1710';ctx.stroke();
-  // cara simple del sol
-  ctx.fillStyle='#1a1710';ctx.beginPath();ctx.arc(-26,-14,6,0,T);ctx.arc(26,-14,6,0,T);ctx.fill();
-  ctx.beginPath();ctx.arc(0,10,28,0.15*Math.PI,0.85*Math.PI);ctx.lineWidth=5;ctx.strokeStyle='#1a1710';ctx.stroke();
+  // --- Marcas de giro: rompen el aliasing de las 469 porciones repetidas ---
+  // 1) Aro exterior con 60 rayas que giran con la rueda.
+  ctx.save();ctx.translate(c,c);ctx.rotate(rot);
+  ctx.strokeStyle='rgba(246,241,227,.9)';ctx.lineWidth=7;
+  for(let i=0;i<60;i++){
+    const a=i*T/60;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a)*(R-6),Math.sin(a)*(R-6));
+    ctx.lineTo(Math.cos(a)*(R-30),Math.sin(a)*(R-30));
+    ctx.stroke();
+  }
+  // 2) 12 puntos en el borde, uno rojo y único para poder seguirlo con la vista.
+  for(let i=0;i<12;i++){
+    const a=i*T/12, x=Math.cos(a)*(R-58), y=Math.sin(a)*(R-58);
+    ctx.beginPath();ctx.arc(x,y,i===0?26:17,0,T);
+    ctx.fillStyle=i===0?'#fff':'#0e0c08';ctx.fill();
+    ctx.lineWidth=5;ctx.strokeStyle=i===0?'#d62828':'#f6f1e3';ctx.stroke();
+    if(i===0){ctx.beginPath();ctx.arc(x,y,9,0,T);ctx.fillStyle='#d62828';ctx.fill();}
+  }
+  // 3) Flecha grande en el borde, también única, que marca una vuelta completa.
+  ctx.save();ctx.rotate(0);
+  ctx.beginPath();ctx.moveTo(R-95,0);ctx.lineTo(R-145,-26);ctx.lineTo(R-145,26);ctx.closePath();
+  ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=4;ctx.strokeStyle='#0e0c08';ctx.stroke();
   ctx.restore();
+  // 4) Anillo punteado interior que gira al doble de velocidad aparente.
+  ctx.save();ctx.rotate(rot*1.0);
+  ctx.setLineDash([26,20]);ctx.lineWidth=6;ctx.strokeStyle='rgba(246,241,227,.75)';
+  ctx.beginPath();ctx.arc(0,0,132,0,T);ctx.stroke();ctx.setLineDash([]);
+  ctx.restore();
+  ctx.restore();
+  // Centro fijo GIRAR (no gira, para que siempre se lea).
+  ctx.beginPath();ctx.arc(c,c,92,0,T);ctx.fillStyle='#f2c200';ctx.fill();
+  ctx.lineWidth=8;ctx.strokeStyle='#f6f1e3';ctx.stroke();
+  ctx.fillStyle='#1a1710';ctx.font='800 44px "Trebuchet MS",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('GIRAR',c,c);
+  // Mientras gira, estela luminosa que sigue al punto rojo.
+  if(spinning){
+    ctx.save();ctx.translate(c,c);ctx.rotate(rot);
+    ctx.beginPath();ctx.arc(R-58,0,34,0,T);ctx.fillStyle='rgba(255,255,255,.22)';ctx.fill();
+    ctx.restore();
+  }
 }
 
 function update(){
@@ -597,7 +625,7 @@ function update(){
   $('count').textContent='Salieron: '+x+' / '+n;
   $('go').disabled=spinning||!n||x>=n;
   if(!spinning){
-    $('msg').textContent=!n?'No hay artistas con ese filtro.':x>=n?'Salieron todos. Reiniciá para volver a empezar.':'Tocá la ruleta, el sol del centro, el botón o apretá la barra espaciadora.';
+    $('msg').textContent=!n?'No hay artistas con ese filtro.':x>=n?'Salieron todos. Reiniciá para volver a empezar.':'Tocá la ruleta, el botón o apretá la barra espaciadora.';
   }
 }
 
@@ -629,42 +657,43 @@ function spin(){
   const target=-Math.PI/2-(i+.5+(Math.random()-.5)*.7)*s;
   const d=((target-rot)%T+T)%T, from=rot, to=rot+d+T*(5+Math.floor(Math.random()*2));
   const dur=matchMedia('(prefers-reduced-motion:reduce)').matches?900:5200;
-  spinning=true;update();$('msg').textContent='Girando…';
-  let last=seg(from,n);const t0=performance.now();
+  spinning=true;$('stage').classList.add('spinning');update();$('msg').textContent='Girando…';
+  let last=seg(from,n);let lastTick=0;const t0=performance.now();
   (function frame(t){
     const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,4);
     rot=from+(to-from)*e;
-    const k=seg(rot,n);if(k!==last){tick();last=k;}
+    const k=seg(rot,n);if(k!==last){if(t-lastTick>35){tick();lastTick=t;}last=k;}
     draw();
     if(p<1)requestAnimationFrame(frame);
-    else{rot=to%T;spinning=false;drawn.add(w.nombre);draw();chime();show(w);update();}
+    else{rot=to%T;spinning=false;$('stage').classList.remove('spinning');drawn.add(w.nombre);draw();chime();update();show(w);}
   })(t0);
 }
 
+let flashTimer=null;
 function show(a){
   $('rn').textContent=a.nombre;$('ra').textContent=a.album;$('re').textContent=a.estilo;
   $('ro').textContent=a.origen;$('rd').textContent=a.decada;$('rs').textContent=a.subestilo;$('rl').textContent=a.sello;
   $('ry').href='https://www.youtube.com/results?search_query='+encodeURIComponent(a.youtubeQuery);
   $('ry').textContent='Ver en YouTube: '+a.nombre+' reggae';
-  $('res').hidden=false;
-  $('res').style.borderLeftColor=COL[Math.floor(Math.random()*3)];
-  // Antes el resultado quedaba abajo sin avisar: ahora lo destaca, lo enfoca y hace scroll hasta él
-  $('res').classList.remove('destacado');void $('res').offsetWidth;$('res').classList.add('destacado');
-  $('msg').textContent='Salió: '+a.nombre+' — mirá el resultado abajo.';
-  try{$('res').scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}
-  try{$('res').focus({preventScroll:true});}catch(e){}
+  const res=$('res');res.hidden=false;
+  res.style.borderLeftColor=COL[Math.floor(Math.random()*3)];
+  res.classList.remove('flash');void res.offsetWidth;res.classList.add('flash');
+  if(flashTimer)clearTimeout(flashTimer);
+  flashTimer=setTimeout(()=>res.classList.remove('flash'),3600);
+  $('msg').textContent='¡Salió '+a.nombre+'! Mirá el resultado acá abajo.';
+  const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  res.scrollIntoView({behavior:reduced?'auto':'smooth',block:'center'});
+  res.focus({preventScroll:true});
 }
 
 $('go').addEventListener('click',spin);
-// ANTES FALTABA: la ruleta no respondía al clic. Ahora gira tocando cualquier parte, incluido el sol del centro.
-$('stage').addEventListener('click',spin);
-$('stage').addEventListener('keydown',e=>{if(e.code==='Enter'||e.code==='Space'){e.preventDefault();spin();}});
-$('reset').addEventListener('click',()=>{if(spinning)return;drawn.clear();$('res').hidden=true;$('res').classList.remove('destacado');draw();update();});
-['fd','fs'].forEach(id=>$(id).addEventListener('change',()=>{if(spinning)return;draw();update();
-// Si el resultado mostrado ya no está en el filtro, ocultarlo para no mostrar un artista fuera del filtro
-const cur=$('rn').textContent;if(cur&&!deck().some(a=>a.nombre===cur)){$('res').hidden=true;$('res').classList.remove('destacado');}}));
+const stage=$('stage');
+stage.addEventListener('click',spin);
+stage.addEventListener('keydown',e=>{if(e.code==='Enter'||e.code==='Space'){e.preventDefault();e.stopPropagation();spin();}});
+$('reset').addEventListener('click',()=>{if(spinning)return;drawn.clear();$('res').hidden=true;$('res').classList.remove('flash');draw();update();});
+['fd','fs'].forEach(id=>$(id).addEventListener('change',()=>{if(spinning)return;draw();update();}));
 document.addEventListener('keydown',e=>{
-  if(e.code==='Space'&&!['SELECT','BUTTON','A'].includes(document.activeElement.tagName)){e.preventDefault();spin();}
+  if(e.code==='Space'&&!['SELECT','BUTTON','A'].includes(document.activeElement.tagName)&&document.activeElement.id!=='stage'){e.preventDefault();spin();}
 });
 draw();update();
 </script>
